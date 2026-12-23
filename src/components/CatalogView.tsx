@@ -415,14 +415,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                     alt={bannerCatalog.title || 'Destaque promocional Faberminas'}
                     referrerPolicy="no-referrer"
                     onError={() => setCatalogBannerBroken(true)}
-                    className={`hidden md:block w-full max-h-72 object-cover ${zoomCls}`}
+                    className={`hidden md:block w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
                   />
                   <img
                     src={mobileSrc}
                     alt={bannerCatalog.title || 'Destaque promocional Faberminas'}
                     referrerPolicy="no-referrer"
                     onError={() => setCatalogBannerBroken(true)}
-                    className={`md:hidden w-full max-h-80 object-cover ${zoomCls}`}
+                    className={`md:hidden w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
                   />
                 </>
               );
@@ -433,7 +433,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 alt={bannerCatalog.title || 'Destaque promocional Faberminas'}
                 referrerPolicy="no-referrer"
                 onError={() => setCatalogBannerBroken(true)}
-                className={`w-full max-h-60 sm:max-h-72 object-cover ${zoomCls}`}
+                className={`w-full max-h-72 sm:max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
               />
             );
           };
@@ -731,7 +731,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                                 onError={() =>
                                   setBrokenImages((prev) => ({ ...prev, [product.id]: true }))
                                 }
-                                className="w-full h-full object-contain sm:object-cover rounded-lg"
+                                className="w-full h-full object-contain rounded-lg"
                               />
                             ) : (
                               <div className="product-icon-wrap w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#eef5f7] text-[#004d61] flex items-center justify-center border border-[#004d61]/10">

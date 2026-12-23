@@ -72,6 +72,10 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
           const imgHoverClass = makeWholeBannerClickable
             ? 'transition-transform duration-500 group-hover:scale-[1.01]'
             : '';
+          const hasOverlayText = Boolean(
+            slide.title || slide.subtitle || (showBtn && slide.ctaLabel)
+          );
+          const fitClass = hasOverlayText ? 'object-cover' : 'object-contain bg-[#003a49]';
           const slideContent = hasImage ? (
             <>
               {hasSeparateMobile ? (
@@ -87,7 +91,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                           [`${slide.id}:desktop`]: true
                         }))
                       }
-                      className={`hidden md:block absolute inset-0 w-full h-full object-cover ${imgHoverClass}`}
+                      className={`hidden md:block absolute inset-0 w-full h-full ${fitClass} ${imgHoverClass}`}
                     />
                   )}
                   {mobileSrc && (
@@ -101,7 +105,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                           [`${slide.id}:mobile`]: true
                         }))
                       }
-                      className={`md:hidden absolute inset-0 w-full h-full object-cover ${imgHoverClass}`}
+                      className={`md:hidden absolute inset-0 w-full h-full ${fitClass} ${imgHoverClass}`}
                     />
                   )}
                 </>
@@ -117,7 +121,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                       [`${slide.id}:mobile`]: true
                     }))
                   }
-                  className={`absolute inset-0 w-full h-full object-cover ${imgHoverClass}`}
+                  className={`absolute inset-0 w-full h-full ${fitClass} ${imgHoverClass}`}
                 />
               )}
               {(slide.title || slide.subtitle || (showBtn && slide.ctaLabel)) && (

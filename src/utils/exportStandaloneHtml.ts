@@ -238,6 +238,12 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
       let detailProductId = null;
       let detailQty = 1;
       let detailTab = 'todos';
+      let zoomImage = null;
+      let zoomActive = false;
+      let zoomOriginX = 50;
+      let zoomOriginY = 50;
+      const ZOOM_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
+      const ZOOM_OUT_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
 
       function esc(str) {
         return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -245,7 +251,86 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
       function digits(s) { return String(s || '').replace(/\\D/g, ''); }
 
       function syncBodyLock() {
-        document.body.style.overflow = (drawerOpen || modalRoomId || detailProductId) ? 'hidden' : '';
+        document.body.style.overflow = (drawerOpen || modalRoomId || detailProductId || zoomImage) ? 'hidden' : '';
+      }
+
+      window.__openProductZoom = function (id) {
+        var p = SITE_DATA.products.find(function (x) { return x.id === id; });
+        if (!p || !p.image) return;
+        zoomImage = { src: p.image, alt: p.name || 'Produto Faberminas' };
+        zoomActive = false;
+        zoomOriginX = 50;
+        zoomOriginY = 50;
+        render();
+      };
+      window.__openAboutZoom = function () {
+        if (!SITE_DATA.aboutUsImage) return;
+        zoomImage = { src: SITE_DATA.aboutUsImage, alt: SITE_DATA.aboutUsTitle || 'Sobre a Faberminas' };
+        zoomActive = false;
+        zoomOriginX = 50;
+        zoomOriginY = 50;
+        render();
+      };
+      window.__closeImageZoom = function () {
+        zoomImage = null;
+        zoomActive = false;
+        render();
+      };
+      function updateZoomDom() {
+        var img = document.getElementById('fm-zoom-img');
+        var btn = document.getElementById('fm-zoom-btn');
+        var hint = document.getElementById('fm-zoom-hint');
+        if (img) {
+          img.style.transformOrigin = zoomOriginX + '% ' + zoomOriginY + '%';
+          img.style.transform = zoomActive ? 'scale(2.2)' : 'scale(1)';
+          img.style.cursor = zoomActive ? 'zoom-out' : 'zoom-in';
+        }
+        if (btn) btn.innerHTML = zoomActive ? ZOOM_OUT_SVG + '<span>Reduzir</span>' : ZOOM_ICON_SVG + '<span>Ampliar</span>';
+        if (hint) hint.innerHTML = zoomActive ? ZOOM_OUT_SVG + '<span>Clique para tirar o zoom</span>' : ZOOM_ICON_SVG + '<span>Clique na foto para ampliar</span>';
+      }
+      window.__toggleZoomAt = function (e) {
+        if (e) e.stopPropagation();
+        var stage = document.getElementById('fm-zoom-stage');
+        if (!zoomActive && e && stage) {
+          var r = stage.getBoundingClientRect();
+          if (r.width && r.height) {
+            zoomOriginX = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+            zoomOriginY = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+          }
+          zoomActive = true;
+        } else {
+          zoomActive = !zoomActive;
+          if (!zoomActive) { zoomOriginX = 50; zoomOriginY = 50; }
+        }
+        updateZoomDom();
+      };
+      window.__moveZoom = function (e) {
+        if (!zoomActive) return;
+        var stage = document.getElementById('fm-zoom-stage');
+        if (!stage) return;
+        var r = stage.getBoundingClientRect();
+        if (r.width && r.height) {
+          zoomOriginX = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+          zoomOriginY = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+          var img = document.getElementById('fm-zoom-img');
+          if (img) img.style.transformOrigin = zoomOriginX + '% ' + zoomOriginY + '%';
+        }
+      };
+      function renderImageZoomLightbox() {
+        if (!zoomImage) return '';
+        return '<div onclick="window.__closeImageZoom()" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:10050;backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center" class="bg-slate-950/85 p-3 sm:p-6">' +
+          '<div onclick="event.stopPropagation()" class="w-full max-w-5xl flex items-center justify-between gap-3 mb-3 text-white">' +
+            '<p class="text-sm sm:text-base font-semibold truncate">' + esc(zoomImage.alt) + '</p>' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+              '<button id="fm-zoom-btn" type="button" onclick="window.__toggleZoomAt(event)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold cursor-pointer">' + ZOOM_ICON_SVG + '<span>Ampliar</span></button>' +
+              '<button type="button" onclick="window.__closeImageZoom()" aria-label="Fechar visualização" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-lg cursor-pointer">×</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="fm-zoom-stage" onclick="event.stopPropagation()" onmousemove="window.__moveZoom(event)" style="height:min(78vh,720px)" class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-white/20 overflow-hidden flex items-center justify-center p-3 sm:p-6">' +
+            '<img id="fm-zoom-img" src="' + esc(zoomImage.src) + '" alt="' + esc(zoomImage.alt) + '" draggable="false" onclick="window.__toggleZoomAt(event)" style="transform-origin:' + zoomOriginX + '% ' + zoomOriginY + '%;transform:' + (zoomActive ? 'scale(2.2)' : 'scale(1)') + ';cursor:' + (zoomActive ? 'zoom-out' : 'zoom-in') + ';transition:transform .2s ease-out" class="max-w-full max-h-full w-auto h-auto object-contain select-none" />' +
+            '<button id="fm-zoom-hint" type="button" onclick="window.__toggleZoomAt(event)" class="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#004d61]/90 hover:bg-[#003a49] text-white text-xs font-medium shadow-lg cursor-pointer whitespace-nowrap">' + ZOOM_ICON_SVG + '<span>Clique na foto para ampliar</span></button>' +
+          '</div>' +
+        '</div>';
       }
 
       function parseHash() {
@@ -608,7 +693,8 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         const s = slides[slideIdx % slides.length];
         const showBtn = s.showButton !== false && s.ctaLabel;
         const makeWhole = !showBtn && s.ctaLink;
-        const inner = (s.image ? '<img src="' + esc(s.image) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="absolute inset-0 w-full h-full object-cover" />' : '') +
+        const hasOverlay = Boolean(s.title || s.subtitle || showBtn);
+        const inner = (s.image ? '<img src="' + esc(s.image) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="absolute inset-0 w-full h-full ' + (hasOverlay ? 'object-cover' : 'object-contain bg-[#003a49]') + '" />' : '') +
           '<div class="relative max-w-4xl mx-auto px-12 py-16 text-center">' +
             (s.title ? '<h1 class="text-3xl sm:text-5xl font-extrabold mb-4">' + esc(s.title) + '</h1>' : '') +
             (s.subtitle ? '<p class="text-base sm:text-lg text-white/90 mb-7">' + esc(s.subtitle) + '</p>' : '') +
@@ -664,9 +750,9 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
             '</div>' +
             '<div class="p-6 space-y-5">' +
               '<div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">' +
-                '<div class="sm:col-span-5 h-52 bg-[#F8FAFC] rounded-xl border border-slate-200 flex items-center justify-center p-4">' +
-                  (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" onerror="this.style.display=\\'none\\'" class="max-h-full max-w-full object-contain" />' : '<span class="text-xs font-bold text-[#004d61]/40">FABERMINAS</span>') +
-                '</div>' +
+                (p.image
+                  ? '<button type="button" onclick="window.__openProductZoom(' + p.id + ')" aria-label="Ampliar foto" class="sm:col-span-5 relative h-52 bg-white rounded-xl border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center p-4 cursor-zoom-in overflow-hidden"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" onerror="this.style.display=\\'none\\'" class="max-h-full max-w-full object-contain" /><span aria-hidden="true" class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-[#004d61]/90 text-white shadow flex items-center justify-center">' + ZOOM_ICON_SVG + '</span></button>'
+                  : '<div class="sm:col-span-5 h-52 bg-[#F8FAFC] rounded-xl border border-slate-200 flex items-center justify-center p-4"><span class="text-xs font-bold text-[#004d61]/40">FABERMINAS</span></div>') +
                 '<div class="sm:col-span-7 space-y-3">' +
                   (p.sku ? '<div><span class="text-[11px] font-bold uppercase text-slate-400">Código (SKU)</span><p class="font-mono font-bold text-sm text-[#004d61]">' + esc(p.sku) + '</p></div>' : '') +
                   (p.measures ? '<div><span class="text-[11px] font-bold uppercase text-slate-400">Medidas</span><p class="text-sm font-semibold text-slate-800">' + esc(p.measures) + '</p></div>' : '') +
@@ -827,7 +913,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
             '</div>' +
             '<div class="lg:col-span-5">' +
               (SITE_DATA.aboutUsImage
-                ? '<div class="rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl bg-[#003a49] aspect-[4/3]"><img src="' + esc(SITE_DATA.aboutUsImage) + '" alt="' + esc(SITE_DATA.aboutUsTitle || 'Faberminas') + '" onerror="this.style.display=\\'none\\'" class="w-full h-full object-cover" /></div>'
+                ? '<button type="button" onclick="window.__openAboutZoom()" aria-label="Ampliar foto institucional" class="relative w-full rounded-2xl overflow-hidden border-2 border-white/25 hover:border-white/50 shadow-2xl bg-[#003a49] aspect-[4/3] flex items-center justify-center p-2 cursor-zoom-in"><img src="' + esc(SITE_DATA.aboutUsImage) + '" alt="' + esc(SITE_DATA.aboutUsTitle || 'Faberminas') + '" onerror="this.style.display=\\'none\\'" class="w-full h-full object-contain rounded-xl" /><span aria-hidden="true" class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#004d61]/90 text-white border border-white/30 shadow-lg flex items-center justify-center">' + ZOOM_ICON_SVG + '</span></button>'
                 : '<div class="rounded-2xl border-2 border-dashed border-white/30 bg-[#003a49]/70 aspect-[4/3] flex flex-col items-center justify-center p-6 text-center"><p class="text-sm sm:text-base font-bold text-white">Espaço para foto institucional</p><p class="text-xs text-white/75 mt-1">Adicione uma foto pelo painel administrativo.</p></div>') +
             '</div>' +
           '</div></section>';
@@ -850,9 +936,9 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
               const hasLink = Boolean(slot.linkUrl && slot.linkUrl.trim());
               const showBtn = Boolean(slot.showButton && hasLink);
               if (hasLink && !showBtn) {
-                return '<div class="promo-card rounded-2xl overflow-hidden border shadow-sm bg-white"><a href="' + esc(slot.linkUrl) + '" onclick="event.preventDefault();handleTargetLink(\\'' + esc(slot.linkUrl) + '\\')" class="block w-full cursor-pointer"><img src="' + esc(slot.image) + '" alt="' + esc(slot.title || 'Campanha Faberminas') + '" onerror="this.closest(\\'.promo-card\\').style.display=\\'none\\'" class="w-full max-h-72 object-cover" /></a></div>';
+                return '<div class="promo-card rounded-2xl overflow-hidden border shadow-sm bg-white"><a href="' + esc(slot.linkUrl) + '" onclick="event.preventDefault();handleTargetLink(\\'' + esc(slot.linkUrl) + '\\')" class="block w-full cursor-pointer"><img src="' + esc(slot.image) + '" alt="' + esc(slot.title || 'Campanha Faberminas') + '" onerror="this.closest(\\'.promo-card\\').style.display=\\'none\\'" class="w-full max-h-80 object-contain bg-white mx-auto" /></a></div>';
               }
-              return '<div class="promo-card relative rounded-2xl overflow-hidden border shadow-sm bg-white"><img src="' + esc(slot.image) + '" alt="' + esc(slot.title || 'Campanha Faberminas') + '" onerror="this.closest(\\'.promo-card\\').style.display=\\'none\\'" class="w-full max-h-72 object-cover" />' +
+              return '<div class="promo-card relative rounded-2xl overflow-hidden border shadow-sm bg-white"><img src="' + esc(slot.image) + '" alt="' + esc(slot.title || 'Campanha Faberminas') + '" onerror="this.closest(\\'.promo-card\\').style.display=\\'none\\'" class="w-full max-h-80 object-contain bg-white mx-auto" />' +
                 (showBtn ? '<div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#002b36]/80 to-transparent flex justify-end"><button type="button" onclick="handleTargetLink(\\'' + esc(slot.linkUrl) + '\\')" class="px-4 py-2 rounded-xl bg-white text-[#004d61] font-bold text-xs shadow cursor-pointer">' + esc(slot.ctaLabel || T_HOME.secondaryBannerLabel || 'Ver ofertas') + ' &rarr;</button></div>' : '') +
               '</div>';
             }).join('') +
@@ -911,9 +997,9 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
             '<button type="button" onclick="goCatalog(\\'todos\\',\\'todos\\',\\'todos\\')" class="font-semibold text-[#004d61] hover:underline cursor-pointer">&larr; Ver catálogo completo</button>' +
           '</div>' +
           '<div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">' +
-            '<div class="lg:col-span-5 aspect-[4/3] rounded-xl bg-[#f1f5f9] border border-slate-200 flex items-center justify-center p-4">' +
-              (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" class="w-full h-full object-contain rounded-lg" />' : '<span class="text-sm font-bold text-[#004d61]/60">' + esc(p.sku || 'FABERMINAS') + '</span>') +
-            '</div>' +
+            (p.image
+              ? '<button type="button" onclick="window.__openProductZoom(' + p.id + ')" aria-label="Ampliar foto" class="lg:col-span-5 relative w-full aspect-[4/3] rounded-xl bg-white border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center p-4 cursor-zoom-in overflow-hidden"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" class="w-full h-full object-contain rounded-lg" /><span aria-hidden="true" class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#004d61]/90 text-white shadow-md flex items-center justify-center">' + ZOOM_ICON_SVG + '</span></button>'
+              : '<div class="lg:col-span-5 aspect-[4/3] rounded-xl bg-[#f1f5f9] border border-slate-200 flex items-center justify-center p-4"><span class="text-sm font-bold text-[#004d61]/60">' + esc(p.sku || 'FABERMINAS') + '</span></div>') +
             '<div class="lg:col-span-7 space-y-4">' +
               '<div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-500"><div>' + (p.sku ? '<span class="font-mono font-semibold text-[#004d61]">SKU: ' + esc(p.sku) + '</span> · ' : '') + 'Pronta entrega em BH</div><button type="button" onclick="window.__shareProduct(' + JSON.stringify(p.name + ' — Faberminas').replace(/"/g, '&quot;') + ',' + JSON.stringify('Confira ' + p.name + ' na Faberminas:').replace(/"/g, '&quot;') + ')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#004d61] hover:text-[#003a49] cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span id="fm-share-label">Compartilhar</span></button></div>' +
               '<h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900">' + esc(p.name) + '</h1>' +
@@ -999,9 +1085,12 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
           ? renderProductPage(route.slice('#/produto/'.length).split('?')[0])
           : (route.startsWith('#/produtos') ? renderCatalog() : renderHome());
         document.getElementById('app').innerHTML = renderHeader() + '<main>' + mainHtml + '</main>' + footer;
-        document.getElementById('portal-root').innerHTML = renderFloatingAssistants() + renderDrawer() + renderRoomModal() + renderProductDetailModal();
+        document.getElementById('portal-root').innerHTML = renderFloatingAssistants() + renderDrawer() + renderRoomModal() + renderProductDetailModal() + renderImageZoomLightbox();
       }
 
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && zoomImage) window.__closeImageZoom();
+      });
       window.addEventListener('hashchange', render);
       render();
     })();

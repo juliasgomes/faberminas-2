@@ -10,10 +10,12 @@ import {
   Barcode,
   Ruler,
   Sliders,
-  AlertCircle
+  AlertCircle,
+  ZoomIn
 } from 'lucide-react';
 import { Category, Product, RoomZone } from '../types';
 import { renderLucideIcon } from '../utils/helpers';
+import { ImageZoomLightbox } from './ImageZoomLightbox';
 
 interface ProductDetailModalProps {
   product: Product | null;
@@ -38,12 +40,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const [qty, setQty] = useState<number>(minQty);
   const [activeTab, setActiveTab] = useState<DetailTab>('todos');
   const [brokenImage, setBrokenImage] = useState(false);
+  const [zoomOpen, setZoomOpen] = useState(false);
 
   useEffect(() => {
     if (product) {
       setQty(Math.max(1, Number(product.qtdMinima) || 1));
       setActiveTab('todos');
       setBrokenImage(false);
+      setZoomOpen(false);
     }
   }, [product]);
 
@@ -55,7 +59,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !zoomOpen) {
         onClose();
       }
     };
@@ -65,7 +69,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [product, onClose]);
+  }, [product, onClose, zoomOpen]);
 
   if (!product) return null;
 
@@ -134,21 +138,34 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           {/* Topo: Foto + Título + Pedido Mínimo */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-            <div className="sm:col-span-4 aspect-square max-h-52 mx-auto w-full rounded-2xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center overflow-hidden">
-              {product.image && !brokenImage ? (
+            {product.image && !brokenImage ? (
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                aria-label={`Ampliar foto de ${product.name}`}
+                className="group relative sm:col-span-4 aspect-square max-h-52 mx-auto w-full rounded-2xl bg-white border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center overflow-hidden p-2 cursor-zoom-in transition"
+              >
                 <img
                   src={product.image}
                   alt={product.name}
                   referrerPolicy="no-referrer"
                   onError={() => setBrokenImage(true)}
-                  className="w-full h-full object-contain p-2"
+                  className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                 />
-              ) : (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[#004d61]/90 group-hover:bg-[#003a49] text-white shadow flex items-center justify-center transition"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </span>
+              </button>
+            ) : (
+              <div className="sm:col-span-4 aspect-square max-h-52 mx-auto w-full rounded-2xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center overflow-hidden">
                 <div className="w-20 h-20 rounded-2xl bg-[#eef5f7] text-[#004d61] flex items-center justify-center">
                   {renderLucideIcon(categoryObj?.icon || 'package', 'w-10 h-10')}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="sm:col-span-8 space-y-3">
               <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
@@ -346,5 +363,14 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     </div>
   );
 
-  return createPortal(modalNode, document.body);
+  return (
+    <>
+      {createPortal(modalNode, document.body)}
+      <ImageZoomLightbox
+        src={zoomOpen && product.image && !brokenImage ? product.image : null}
+        alt={product.name}
+        onClose={() => setZoomOpen(false)}
+      />
+    </>
+  );
 };

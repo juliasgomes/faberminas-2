@@ -251,7 +251,7 @@ export const PopularProductsCarousel: React.FC<PopularProductsCarouselProps> = (
                         onError={() =>
                           setBrokenImages((prev) => ({ ...prev, [product.id]: true }))
                         }
-                        className="w-full h-full object-contain sm:object-cover rounded-lg"
+                        className="w-full h-full object-contain rounded-lg"
                       />
                     ) : (
                       <div className="product-icon-wrap w-16 h-16 rounded-2xl bg-[#eef5f7] text-[#004d61] flex items-center justify-center border border-[#004d61]/10">

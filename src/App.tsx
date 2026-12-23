@@ -17,7 +17,8 @@ import {
   Clock,
   Navigation,
   ShieldCheck,
-  Image as ImageIcon
+  Image as ImageIcon,
+  ZoomIn
 } from 'lucide-react';
 import { Product, QuoteItem, SiteData } from './types';
 import {
@@ -47,6 +48,7 @@ import { ProductPage } from './components/ProductPage';
 import { QuoteDrawer } from './components/QuoteDrawer';
 import { AdminDashboard } from './components/AdminDashboard';
 import { ProductDetailModal } from './components/ProductDetailModal';
+import { ImageZoomLightbox } from './components/ImageZoomLightbox';
 import {
   signInAdminWithGoogle,
   signOutAdmin,
@@ -175,6 +177,7 @@ export default function App() {
   const [logoLoadStage, setLogoLoadStage] = useState<'primary' | 'fallback' | 'text'>('primary');
   const [brokenPromoImages, setBrokenPromoImages] = useState<Record<string, boolean>>({});
   const [brokenAboutImage, setBrokenAboutImage] = useState(false);
+  const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
 
   useEffect(() => {
     setLogoLoadStage('primary');
@@ -879,7 +882,7 @@ export default function App() {
                                           [item.id]: true
                                         }))
                                       }
-                                      className="w-full h-full object-cover"
+                                      className="w-full h-full object-contain bg-white p-0.5"
                                     />
                                   ) : (
                                     renderLucideIcon(cat?.icon || 'package', 'w-4 h-4 text-[#004d61]')
@@ -1291,7 +1294,7 @@ export default function App() {
                                     [promoKey]: true
                                   }))
                                 }
-                                className={`hidden md:block w-full max-h-72 object-cover ${zoomCls}`}
+                                className={`hidden md:block w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
                               />
                               <img
                                 src={mobileSrc}
@@ -1303,7 +1306,7 @@ export default function App() {
                                     [promoKey]: true
                                   }))
                                 }
-                                className={`md:hidden w-full max-h-80 object-cover ${zoomCls}`}
+                                className={`md:hidden w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
                               />
                             </>
                           );
@@ -1319,7 +1322,7 @@ export default function App() {
                                 [promoKey]: true
                               }))
                             }
-                            className={`w-full max-h-72 object-cover ${zoomCls}`}
+                            className={`w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
                           />
                         );
                       };
@@ -1407,14 +1410,30 @@ export default function App() {
 
                   <div className="lg:col-span-5">
                     {siteData.aboutUsImage && !brokenAboutImage ? (
-                      <div className="rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl bg-[#003a49] aspect-[4/3]">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setZoomImage({
+                            src: siteData.aboutUsImage || '',
+                            alt: siteData.aboutUsTitle || 'Sobre a Faberminas'
+                          })
+                        }
+                        aria-label={`Ampliar foto: ${siteData.aboutUsTitle || 'Sobre a Faberminas'}`}
+                        className="group relative w-full rounded-2xl overflow-hidden border-2 border-white/25 hover:border-white/50 shadow-2xl bg-[#003a49] aspect-[4/3] flex items-center justify-center p-2 cursor-zoom-in transition"
+                      >
                         <img
                           src={siteData.aboutUsImage}
                           alt={siteData.aboutUsTitle || 'Sobre a Faberminas'}
                           onError={() => setBrokenAboutImage(true)}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.02]"
                         />
-                      </div>
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#004d61]/90 group-hover:bg-[#003a49] text-white border border-white/30 shadow-lg flex items-center justify-center transition"
+                        >
+                          <ZoomIn className="w-4 h-4" />
+                        </span>
+                      </button>
                     ) : (
                       <div className="rounded-2xl border-2 border-dashed border-white/30 bg-[#003a49]/70 aspect-[4/3] flex flex-col items-center justify-center p-6 text-center shadow-inner">
                         <div className="w-14 h-14 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center mb-3">
@@ -1991,6 +2010,11 @@ export default function App() {
           </div>
         </div>
       )}
+      <ImageZoomLightbox
+        src={zoomImage?.src || null}
+        alt={zoomImage?.alt || ''}
+        onClose={() => setZoomImage(null)}
+      />
     </div>
   );
 }

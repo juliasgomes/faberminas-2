@@ -959,7 +959,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
                         }}
-                        className="w-14 h-14 rounded-lg object-cover border border-slate-200"
+                        className="w-16 h-16 rounded-lg object-contain bg-white p-1 border border-slate-200 shrink-0"
                       />
                       <span className="text-xs text-slate-700 font-medium">
                         Prévia carregada! Clique em{' '}
@@ -1023,7 +1023,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 overflow-hidden">
+                          <div className="w-12 h-12 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden p-0.5">
                             {p.image ? (
                               <img
                                 src={p.image}
@@ -1031,7 +1031,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 onError={(e) => {
                                   e.currentTarget.style.display = 'none';
                                 }}
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-contain"
                               />
                             ) : (
                               <Package className="w-5 h-5 text-[#004d61]" />
@@ -1235,7 +1235,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   onError={(e) => {
                                     e.currentTarget.style.display = 'none';
                                   }}
-                                  className="w-full max-h-44 object-cover"
+                                  className="w-full max-h-44 object-contain bg-white"
                                 />
                               </div>
                             )}
@@ -1250,7 +1250,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   onError={(e) => {
                                     e.currentTarget.style.display = 'none';
                                   }}
-                                  className="w-full max-h-44 object-cover"
+                                  className="w-full max-h-44 object-contain bg-white"
                                 />
                               </div>
                             )}
@@ -1602,7 +1602,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     onError={(e) => {
                                       e.currentTarget.style.display = 'none';
                                     }}
-                                    className="w-full max-h-48 object-cover"
+                                    className="w-full max-h-48 object-contain bg-white"
                                   />
                                 </div>
                               )}
@@ -1617,7 +1617,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     onError={(e) => {
                                       e.currentTarget.style.display = 'none';
                                     }}
-                                    className="w-full max-h-48 object-cover"
+                                    className="w-full max-h-48 object-contain bg-white"
                                   />
                                 </div>
                               )}
@@ -1907,7 +1907,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                               }}
-                              className="w-full max-h-48 object-cover"
+                              className="w-full max-h-48 object-contain bg-white"
                             />
                           </div>
                         )}
@@ -1922,7 +1922,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                               }}
-                              className="w-full max-h-48 object-cover"
+                              className="w-full max-h-48 object-contain bg-white"
                             />
                           </div>
                         )}
@@ -2589,14 +2589,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <div className="md:col-span-5">
                     {siteData.aboutUsImage ? (
-                      <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 max-h-40">
+                      <div className="rounded-xl overflow-hidden border border-slate-200 bg-white max-h-44 flex items-center justify-center p-2">
                         <img
                           src={siteData.aboutUsImage}
                           alt={siteData.aboutUsTitle || 'Sobre a Faberminas'}
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
                           }}
-                          className="w-full h-36 object-cover"
+                          className="max-h-36 w-full object-contain"
                         />
                       </div>
                     ) : (

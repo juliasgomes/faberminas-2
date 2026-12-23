@@ -6,11 +6,13 @@ import {
   MessageCircle,
   Minus,
   Plus,
-  Share2
+  Share2,
+  ZoomIn
 } from 'lucide-react';
 import { Category, Product, SiteTexts } from '../types';
 import { DEFAULT_SITE_TEXTS, formatWhatsAppTemplate } from '../data/defaultSiteData';
 import { onlyDigits, renderLucideIcon } from '../utils/helpers';
+import { ImageZoomLightbox } from './ImageZoomLightbox';
 
 interface ProductPageProps {
   product: Product | null;
@@ -88,12 +90,14 @@ export const ProductPage: React.FC<ProductPageProps> = ({
   const [addedMain, setAddedMain] = useState<boolean>(false);
   const [addedRelatedId, setAddedRelatedId] = useState<number | null>(null);
   const [sharedFeedback, setSharedFeedback] = useState<boolean>(false);
+  const [zoomOpen, setZoomOpen] = useState<boolean>(false);
 
   useEffect(() => {
     setQty(Math.max(1, Number(product?.qtdMinima) || 1));
     setHeroImgBroken(false);
     setAddedMain(false);
     setSharedFeedback(false);
+    setZoomOpen(false);
   }, [product?.id, product?.qtdMinima]);
 
   useEffect(() => {
@@ -259,16 +263,29 @@ export const ProductPage: React.FC<ProductPageProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
             {/* Imagem Principal */}
             <div className="lg:col-span-5">
-              <div className="aspect-[4/3] rounded-xl bg-[#f1f5f9] border border-slate-200 flex flex-col items-center justify-center overflow-hidden p-4 text-center">
-                {showHeroPhoto ? (
+              {showHeroPhoto ? (
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(true)}
+                  aria-label={`Ampliar foto de ${product.name}`}
+                  className="group relative w-full aspect-[4/3] rounded-xl bg-white border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center overflow-hidden p-4 cursor-zoom-in transition focus:outline-none focus:ring-2 focus:ring-[#004d61]/30"
+                >
                   <img
                     src={product.image}
                     alt={product.name}
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgBroken(true)}
-                    className="w-full h-full object-contain rounded-lg"
+                    className="w-full h-full object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.03]"
                   />
-                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#004d61]/90 group-hover:bg-[#003a49] text-white shadow-md flex items-center justify-center transition"
+                  >
+                    <ZoomIn className="w-4 h-4" />
+                  </span>
+                </button>
+              ) : (
+                <div className="aspect-[4/3] rounded-xl bg-[#f1f5f9] border border-slate-200 flex flex-col items-center justify-center overflow-hidden p-4 text-center">
                   <div className="flex flex-col items-center justify-center gap-3 text-[#004d61]">
                     <div className="w-20 h-20 rounded-2xl bg-white border border-[#004d61]/15 shadow-xs flex items-center justify-center">
                       {renderLucideIcon(category?.icon || 'package', 'w-10 h-10')}
@@ -277,8 +294,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                       {product.sku ? `SKU: ${product.sku}` : category?.label || 'Material Hospitalar'}
                     </span>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Informações e CTAs */}
@@ -540,6 +557,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({
           </section>
         )}
       </div>
+
+      <ImageZoomLightbox
+        src={zoomOpen && showHeroPhoto ? product.image : null}
+        alt={product.name}
+        onClose={() => setZoomOpen(false)}
+      />
     </div>
   );
 };
