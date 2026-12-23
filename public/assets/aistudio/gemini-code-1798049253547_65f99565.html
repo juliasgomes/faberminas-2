@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#004d61" />
+  <meta name="color-scheme" content="light only" />
+  <title>Splint Intranasal Especial — FaberMinas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #004d61;
+      --primary-dark: #003847;
+      --accent: #00d2ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Cabeçalho Discreto */
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 77, 97, 0.15);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .back-link {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover {
+      color: #ffffff;
+    }
+
+    .cart-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .cart-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .cart-badge {
+      background: var(--accent);
+      color: var(--primary-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* Container Principal */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .breadcrumb strong {
+      color: var(--primary);
+    }
+
+    /* Bloco 1: Hero do Produto */
+    .product-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 40px;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .product-image-box {
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .product-image-box svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 12px;
+      opacity: 0.8;
+    }
+
+    .product-image-box span {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .sku-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #e6f2f5;
+      padding: 5px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 1.875rem;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 13px 22px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #f0f9fb;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* Seções */
+    section {
+      margin-top: 32px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 18px;
+    }
+
+    /* Tabela Ficha Técnica */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child {
+      border-bottom: none;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 8px;
+      font-size: 0.9375rem;
+    }
+
+    th {
+      width: 34%;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    td {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Grid Venda Casada */
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .related-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: #fbfdfe;
+    }
+
+    .related-sku {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .related-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .btn-add-mini {
+      background: #e6f2f5;
+      color: var(--primary);
+      border: none;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add-mini:hover {
+      background: #cce5eb;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .faq-item {
+      padding: 16px 18px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .faq-item h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .faq-item p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* Rodapé */
+    footer {
+      background: var(--primary);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 28px 24px;
+      font-size: 0.8125rem;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .product-hero {
+        grid-template-columns: 1fr;
+        padding: 24px;
+        gap: 24px;
+      }
+
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .back-link {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cabeçalho -->
+  <header>
+    <div class="header-inner">
+      <a href="#/inicio" class="brand">Faber<span>Minas</span></a>
+      <div class="header-actions">
+        <a href="#/produtos" class="back-link">← Ver catálogo completo</a>
+        <button class="cart-btn" id="openCartBtn">
+          Cesta de Cotação <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="breadcrumb">
+      Início / Hospitalar / <strong>Splint Intranasal Especial</strong>
+    </div>
+
+    <!-- Bloco 1: Hero -->
+    <div class="product-hero">
+      <div class="product-image-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M21 15l-5-5L5 21" />
+        </svg>
+        <span>Foto do Splint Intranasal (SKU: MH101148)</span>
+      </div>
+
+      <div>
+        <div class="sku-line">SKU: MH101148 • Pronta entrega em BH</div>
+        <h1>Splint Intranasal Especial c/ 02 un — Medi House</h1>
+        <p class="subtitle">
+          Em silicone grau médico, embalagem com 02 unidades. Atendimento para <strong>pacientes (CPF)</strong> e <strong>clínicas/hospitais (CNPJ)</strong> em Belo Horizonte e Região Metropolitana.
+        </p>
+
+        <div class="cta-group">
+          <a href="#" class="btn-primary" id="whatsBtn">
+            Cotar agora no WhatsApp
+          </a>
+          <button class="btn-secondary" onclick="addToCart('MH101148', 'Splint Intranasal Especial c/ 02un - Medi House')">
+            Adicionar à Cesta de Cotação
+          </button>
+        </div>
+
+        <div class="trust-strip">
+          <span class="trust-item"><span class="trust-dot"></span> Entrega rápida em BH</span>
+          <span class="trust-item"><span class="trust-dot"></span> Frete grátis acima de R$ 350</span>
+          <span class="trust-item"><span class="trust-dot"></span> Nota Fiscal CPF e CNPJ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloco 2: Ficha Técnica -->
+    <section class="section-card">
+      <h2>Ficha Técnica</h2>
+      <table>
+        <tr>
+          <th>Produto</th>
+          <td>Splint Intranasal Especial</td>
+        </tr>
+        <tr>
+          <th>Marca</th>
+          <td>Medi House</td>
+        </tr>
+        <tr>
+          <th>Apresentação</th>
+          <td>Cartela c/ 02 unidades</td>
+        </tr>
+        <tr>
+          <th>Material</th>
+          <td>Silicone grau médico</td>
+        </tr>
+        <tr>
+          <th>Código (SKU)</th>
+          <td>MH101148</td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- Bloco 3: Venda Casada -->
+    <section class="section-card">
+      <h2>Complete seu pedido (Linha Hospitalar)</h2>
+      <div class="related-grid">
+        <div class="related-card">
+          <div>
+            <div class="related-sku">SKU: MH101149</div>
+            <div class="related-title">Tala Nasal Externa — Medi House</div>
+          </div>
+          <button class="btn-add-mini" onclick="addToCart('MH101149', 'Tala Nasal Externa - Medi House')">
+            + Adicionar à cotação
+          </button>
+        </div>
+
+        <div class="related-card">
+          <div>
+            <div class="related-sku">SKU: MH00026</div>
+            <div class="related-title">Compressa Estéril 7,5×7,5cm c/ 05 un — Medi House</div>
+          </div>
+          <button class="btn-add-mini" onclick="addToCart('MH00026', 'Compressa Estéril 7,5x7,5cm c/ 05un - Medi House')">
+            + Adicionar à cotação
+          </button>
+        </div>
+
+        <div class="related-card">
+          <div>
+            <div class="related-sku">SKU: MH26/10</div>
+            <div class="related-title">Compressa Estéril 7,5×7,5cm c/ 10 un — Medi House</div>
+          </div>
+          <button class="btn-add-mini" onclick="addToCart('MH26/10', 'Compressa Estéril 7,5x7,5cm c/ 10un - Medi House')">
+            + Adicionar à cotação
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloco 4: FAQ -->
+    <section class="section-card">
+      <h2>Dúvidas Rápidas</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Como funciona a compra?</h3>
+          <p>Adicione a quantidade desejada e clique em cotar — nossa equipe responde rapidamente no WhatsApp com o valor e prazo.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Qual o prazo de entrega em BH?</h3>
+          <p>Estoque local em Belo Horizonte com entrega própria ágil para BH e Região Metropolitana.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Vocês atendem paciente (CPF) e clínica (CNPJ)?</h3>
+          <p>Sim, vendemos tanto para uso individual quanto em maior volume para clínicas e consultórios, com emissão de nota fiscal.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>FaberMinas Distribuidora</strong> • CNPJ: 27.424.764/0001-60</div>
+      <div>R. dos Arquitetos, 408 — Alípio de Melo, Belo Horizonte/MG</div>
+    </div>
+  </footer>
+
+  <script>
+    const cart = [];
+
+    function addToCart(sku, name) {
+      const existing = cart.find(item => item.sku === sku);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ sku, name, qty: 1 });
+      }
+      const total = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartCount').textContent = total;
+    }
+
+    document.getElementById('whatsBtn').addEventListener('click', function (e) {
+      e.preventDefault();
+      const lines = cart.length
+        ? cart.map(i => `- ${i.qty}x ${i.name} (SKU: ${i.sku})`).join('%0A')
+        : '- 1x Splint Intranasal Especial c/ 02un - Medi House (SKU: MH101148)';
+      const msg = `Olá! Gostaria de cotar os seguintes itens na FaberMinas:%0A${lines}`;
+      window.open(`https://wa.me/5531000000000?text=${msg}`, '_blank');
+    });
+
+    document.getElementById('openCartBtn').addEventListener('click', function () {
+      document.getElementById('whatsBtn').click();
+    });
+  </script>
+</body>
+</html>
