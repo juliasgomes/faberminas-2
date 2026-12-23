@@ -211,7 +211,7 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
                     href={buildWhatsUrl(msg.customWhatsText)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5a] text-white text-xs font-bold shadow-xs transition cursor-pointer"
+                    className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#004d61] hover:bg-[#003a49] text-white text-xs font-bold shadow-xs transition cursor-pointer"
                   >
                     <MessageCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{chatbotTexts.whatsappContinueLabel}</span>
@@ -303,14 +303,14 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
         </button>
       </div>
 
-      {/* Botão Inferior: WhatsApp (68px × 68px, #25D366) */}
+      {/* Botão Inferior: WhatsApp (68px × 68px, #004d61) */}
       <a
         href={buildWhatsUrl()}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Falar pelo WhatsApp"
         title="Falar no WhatsApp"
-        className="whatsapp-float-anim w-[68px] h-[68px] rounded-full bg-[#25D366] hover:bg-[#1ebe5a] text-white border-2 border-white shadow-2xl flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer"
+        className="whatsapp-float-anim w-[68px] h-[68px] rounded-full bg-[#004d61] hover:bg-[#003a49] text-white border-2 border-white shadow-2xl flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer"
       >
         <svg
           className="w-9 h-9"

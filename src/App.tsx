@@ -792,8 +792,8 @@ export default function App() {
                 )}
               </button>
 
-            {/* Centro: Barra de Busca Global compacta (metade da largura anterior) */}
-            <div ref={headerSearchRef} className="hidden md:block relative flex-1 max-w-[380px] lg:max-w-[440px] mx-auto z-30">
+            {/* Centro-Direita: Barra de Busca Global compacta próxima à cesta de cotação */}
+            <div ref={headerSearchRef} className="hidden md:block relative flex-1 max-w-[380px] lg:max-w-[440px] ml-auto z-30">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -1039,6 +1039,14 @@ export default function App() {
               >
                 {siteTexts.header.navContact}
               </button>
+
+              <button
+                type="button"
+                onClick={() => navigateToHomeSection('duvidas')}
+                className="nav-link-anim text-white/90 hover:text-white py-2 whitespace-nowrap cursor-pointer"
+              >
+                Dúvidas
+              </button>
             </nav>
           </div>
         </div>
@@ -1146,6 +1154,14 @@ export default function App() {
                 className="w-full text-left min-h-[44px] px-4 py-2.5 rounded-lg text-base font-medium text-white hover:bg-[#004d61] transition cursor-pointer"
               >
                 {siteTexts.header.navContact}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateToHomeSection('duvidas')}
+                className="w-full text-left min-h-[44px] px-4 py-2.5 rounded-lg text-base font-medium text-white hover:bg-[#004d61] transition cursor-pointer"
+              >
+                Dúvidas
               </button>
             </div>
           </div>
@@ -1785,6 +1801,13 @@ export default function App() {
                 >
                   {siteTexts.header.navContact}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToHomeSection('duvidas')}
+                  className="hover:text-white transition cursor-pointer"
+                >
+                  Dúvidas
+                </button>
               </nav>
             </div>
 
@@ -1881,7 +1904,7 @@ export default function App() {
         </div>
       </footer>
 
-      {/* BOTÕES FLUTUANTES EMPILHADOS: CHATBOT (#004d61, 58px) + WHATSAPP (#25D366, 68px) */}
+      {/* BOTÕES FLUTUANTES EMPILHADOS: CHATBOT (#004d61, 58px) + WHATSAPP (#004d61, 68px) */}
       <FloatingAssistants
         whatsapp={siteData.whatsapp}
         chatbotTexts={siteTexts.chatbot}
