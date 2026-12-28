@@ -25,7 +25,8 @@ import {
   Cloud,
   CloudUpload,
   LogOut,
-  Type
+  Type,
+  X
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { SiteTextsEditor } from './SiteTextsEditor';
@@ -132,6 +133,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [prodFormImageUrl, setProdFormImageUrl] = useState('');
   const [prodFormRooms, setProdFormRooms] = useState<string[]>([]);
   const [prodFormSegments, setProdFormSegments] = useState<string[]>([]);
+  const [prodFormRelatedIds, setProdFormRelatedIds] = useState<number[]>([]);
+  const [prodRelatedSearch, setProdRelatedSearch] = useState('');
   const prodFormRef = useRef<HTMLDivElement>(null);
 
   // Tab 3: Cômodos & Categorias
@@ -263,6 +266,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setProdFormImageUrl('');
     setProdFormRooms([]);
     setProdFormSegments([]);
+    setProdFormRelatedIds([]);
+    setProdRelatedSearch('');
   };
 
   const toggleProdFormRoom = (roomId: string) => {
@@ -275,6 +280,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setProdFormSegments((prev) =>
       prev.includes(segId) ? prev.filter((id) => id !== segId) : [...prev, segId]
     );
+  };
+
+  const toggleProdFormRelated = (targetId: number) => {
+    setProdFormRelatedIds((prev) => {
+      if (prev.includes(targetId)) {
+        return prev.filter((id) => id !== targetId);
+      }
+      if (prev.length >= 12) return prev;
+      return [...prev, targetId];
+    });
+  };
+
+  const moveProdFormRelated = (index: number, delta: -1 | 1) => {
+    setProdFormRelatedIds((prev) => {
+      const nextIndex = index + delta;
+      if (nextIndex < 0 || nextIndex >= prev.length) return prev;
+      const copy = [...prev];
+      const [item] = copy.splice(index, 1);
+      copy.splice(nextIndex, 0, item);
+      return copy;
+    });
   };
 
   const filteredAdminProducts = siteData.products.filter((p) => {
@@ -699,6 +725,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               measures: prodFormMeasures.trim() || 'Padrão comercial',
                               rooms: prodFormRooms,
                               segments: prodFormSegments,
+                              relatedProductIds: prodFormRelatedIds
+                                .filter((rid) => rid !== editingProductId)
+                                .slice(0, 12),
                               spec: prodFormSpec.trim(),
                               image: prodFormImageUrl
                             }
@@ -717,6 +746,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         measures: prodFormMeasures.trim() || 'Padrão comercial',
                         rooms: prodFormRooms,
                         segments: prodFormSegments,
+                        relatedProductIds: prodFormRelatedIds.slice(0, 12),
                         spec: prodFormSpec.trim(),
                         image: prodFormImageUrl
                       };
@@ -901,6 +931,162 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                   </div>
 
+                  {/* Multi-select de Produtos Sugeridos na Página deste Produto */}
+                  <div className="md:col-span-12 space-y-3 p-4 rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-800">
+                          Produtos Sugeridos na Página deste Produto (opcional)
+                        </label>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Escolha até 12 produtos para aparecerem como sugestão na página deste item. Se deixar vazio, o site sugere automaticamente produtos da mesma categoria.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-semibold text-[#004d61] bg-[#eef5f7] border border-[#004d61]/20 px-2.5 py-1 rounded-lg">
+                          {prodFormRelatedIds.length > 0
+                            ? `${prodFormRelatedIds.length}/12 selecionados`
+                            : 'Automático'}
+                        </span>
+                        {prodFormRelatedIds.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setProdFormRelatedIds([])}
+                            className="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
+                          >
+                            Limpar
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {prodFormRelatedIds.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {prodFormRelatedIds.map((rid, rIdx) => {
+                          const target = siteData.products.find((item) => item.id === rid);
+                          if (!target) return null;
+                          return (
+                            <div
+                              key={rid}
+                              className="flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 rounded-lg bg-white border border-[#004d61]/35 text-xs text-slate-800 shadow-2xs"
+                            >
+                              <span className="font-bold text-[#004d61] tabular-nums">
+                                {rIdx + 1}.
+                              </span>
+                              {target.sku && (
+                                <span className="font-mono text-[11px] text-[#004d61] bg-[#eef5f7] px-1 py-0.5 rounded">
+                                  {target.sku}
+                                </span>
+                              )}
+                              <span className="font-medium max-w-[200px] truncate">
+                                {target.name}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={rIdx === 0}
+                                onClick={() => moveProdFormRelated(rIdx, -1)}
+                                aria-label="Mover sugestão para cima"
+                                className="p-0.5 text-slate-400 hover:text-[#004d61] disabled:opacity-30 cursor-pointer"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={rIdx === prodFormRelatedIds.length - 1}
+                                onClick={() => moveProdFormRelated(rIdx, 1)}
+                                aria-label="Mover sugestão para baixo"
+                                className="p-0.5 text-slate-400 hover:text-[#004d61] disabled:opacity-30 cursor-pointer"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => toggleProdFormRelated(rid)}
+                                aria-label={`Remover ${target.name} das sugestões`}
+                                className="p-0.5 text-slate-400 hover:text-red-600 cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={prodRelatedSearch}
+                        onChange={(e) => setProdRelatedSearch(e.target.value)}
+                        placeholder="Buscar produto por nome, SKU ou categoria para sugerir..."
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-[#004d61]"
+                      />
+                    </div>
+
+                    <div className="max-h-56 overflow-y-auto sidebar-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1">
+                      {siteData.products
+                        .filter((item) => {
+                          if (editingProductId && item.id === editingProductId) return false;
+                          const q = prodRelatedSearch.trim().toLowerCase();
+                          if (!q) return true;
+                          const catLabel =
+                            siteData.categories.find((c) => c.id === item.category)?.label || '';
+                          return (
+                            item.name.toLowerCase().includes(q) ||
+                            (item.sku || '').toLowerCase().includes(q) ||
+                            item.category.toLowerCase().includes(q) ||
+                            catLabel.toLowerCase().includes(q)
+                          );
+                        })
+                        .map((item) => {
+                          const checked = prodFormRelatedIds.includes(item.id);
+                          const disabledLimit = !checked && prodFormRelatedIds.length >= 12;
+                          const catLabel =
+                            siteData.categories.find((c) => c.id === item.category)?.label ||
+                            item.category;
+                          return (
+                            <label
+                              key={item.id}
+                              className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs transition ${
+                                checked
+                                  ? 'bg-[#eef5f7] border-[#004d61] text-[#004d61] cursor-pointer'
+                                  : disabledLimit
+                                    ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed'
+                                    : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 cursor-pointer'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={disabledLimit}
+                                onChange={() => toggleProdFormRelated(item.id)}
+                                className="w-4 h-4 accent-[#004d61] rounded shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                              />
+                              <div className="w-8 h-8 rounded bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden p-0.5">
+                                {item.image ? (
+                                  <img
+                                    src={item.image}
+                                    alt={item.name}
+                                    className="w-full h-full object-contain"
+                                  />
+                                ) : (
+                                  <Package className="w-4 h-4 text-[#004d61]/50" />
+                                )}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="font-semibold truncate">{item.name}</p>
+                                <p className="text-[11px] text-slate-500 truncate">
+                                  {item.sku ? `${item.sku} · ` : ''}
+                                  {catLabel}
+                                </p>
+                              </div>
+                            </label>
+                          );
+                        })}
+                    </div>
+                  </div>
+
                   {/* Upload de Foto */}
                   <div className="md:col-span-6">
                     <label className="block text-sm font-medium text-slate-700 mb-1">
@@ -1050,6 +1236,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   Mín: {p.qtdMinima}
                                 </span>
                               )}
+                              {Array.isArray(p.relatedProductIds) &&
+                                p.relatedProductIds.length > 0 && (
+                                  <span className="text-[11px] font-semibold text-[#004d61] bg-[#eef5f7] border border-[#004d61]/20 px-1.5 py-0.5 rounded shrink-0">
+                                    {p.relatedProductIds.length}{' '}
+                                    {p.relatedProductIds.length === 1 ? 'sugestão' : 'sugestões'}
+                                  </span>
+                                )}
                             </div>
                             <p className="text-xs text-slate-500 truncate">
                               {cat ? cat.label : p.category}
@@ -1063,6 +1256,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => {
+                              const validOtherIds = new Set(
+                                siteData.products
+                                  .filter((item) => item.id !== p.id)
+                                  .map((item) => item.id)
+                              );
                               setEditingProductId(p.id);
                               setProdFormName(p.name);
                               setProdFormSku(p.sku || '');
@@ -1075,6 +1273,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               setProdFormImageUrl(p.image || '');
                               setProdFormRooms(Array.isArray(p.rooms) ? p.rooms : []);
                               setProdFormSegments(Array.isArray(p.segments) ? p.segments : []);
+                              setProdFormRelatedIds(
+                                Array.isArray(p.relatedProductIds)
+                                  ? p.relatedProductIds.filter((rid) => validOtherIds.has(rid))
+                                  : []
+                              );
+                              setProdRelatedSearch('');
                               prodFormRef.current?.scrollIntoView({ behavior: 'smooth' });
                             }}
                             className="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#004d61] text-xs font-semibold text-slate-700 cursor-pointer"
@@ -1084,7 +1288,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <button
                             type="button"
                             onClick={() => {
-                              const updated = siteData.products.filter((item) => item.id !== p.id);
+                              const updated = siteData.products
+                                .filter((item) => item.id !== p.id)
+                                .map((item) =>
+                                  Array.isArray(item.relatedProductIds) &&
+                                  item.relatedProductIds.includes(p.id)
+                                    ? {
+                                        ...item,
+                                        relatedProductIds: item.relatedProductIds.filter(
+                                          (rid) => rid !== p.id
+                                        )
+                                      }
+                                    : item
+                                );
                               commitData({ ...siteData, products: updated }, 'Produto removido.');
                             }}
                             className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-600 cursor-pointer"
@@ -1260,7 +1476,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <div>
                             <label className="block text-xs font-semibold text-slate-600 mb-1">
-                              Imagem Computador / Desktop (1600×450px)
+                              Imagem Computador / Desktop (1920×600px)
                             </label>
                             <div className="flex items-center gap-2">
                               <input
@@ -1269,7 +1485,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 onChange={async (e) => {
                                   const f = e.target.files?.[0];
                                   if (f) {
-                                    const dataUrl = await compressImageToDataURL(f, 1600, 0.80, 440000);
+                                    const dataUrl = await compressImageToDataURL(f, 1920, 0.80, 440000);
                                     const next = siteData.banners.carousel.map((s) =>
                                       s.id === slide.id ? { ...s, image: dataUrl, enabled: true } : s
                                     );
@@ -1304,7 +1520,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                           <div>
                             <label className="block text-xs font-semibold text-slate-600 mb-1">
-                              Imagem Celular / Mobile — Opcional (800×800px ou 1080×1350px)
+                              Imagem Celular / Mobile (1080×1080px)
                             </label>
                             <div className="flex items-center gap-2">
                               <input
@@ -1313,7 +1529,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 onChange={async (e) => {
                                   const f = e.target.files?.[0];
                                   if (f) {
-                                    const dataUrl = await compressImageToDataURL(f, 960, 0.80, 440000);
+                                    const dataUrl = await compressImageToDataURL(f, 1080, 0.80, 440000);
                                     const next = siteData.banners.carousel.map((s) =>
                                       s.id === slide.id ? { ...s, mobileImage: dataUrl, enabled: true } : s
                                     );
@@ -1631,7 +1847,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div>
                               <label className="block text-xs font-semibold text-slate-600 mb-1">
-                                Imagem Computador / Desktop (1200×280px ou 800×360px)
+                                Imagem Computador / Desktop (1200×400px — proporção 3:1)
                               </label>
                               <div className="flex items-center gap-2">
                                 <input
@@ -1681,7 +1897,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                             <div>
                               <label className="block text-xs font-semibold text-slate-600 mb-1">
-                                Imagem Celular / Mobile — Opcional (800×800px ou 1080×1350px)
+                                Imagem Celular / Mobile (1080×1080px)
                               </label>
                               <div className="flex items-center gap-2">
                                 <input
@@ -1690,7 +1906,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   onChange={async (e) => {
                                     const f = e.target.files?.[0];
                                     if (f) {
-                                      const dataUrl = await compressImageToDataURL(f, 960, 0.80, 440000);
+                                      const dataUrl = await compressImageToDataURL(f, 1080, 0.80, 440000);
                                       const next = promoBanners.map((b, i) =>
                                         i === idx ? { ...b, mobileImage: dataUrl, enabled: true } : b
                                       );
@@ -1936,7 +2152,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">
-                          Imagem Computador / Desktop (1200×280px)
+                          Imagem Computador / Desktop (1200×400px — proporção 3:1)
                         </label>
                         <input
                           type="file"
@@ -1964,7 +2180,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                       <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">
-                          Imagem Celular / Mobile — Opcional (800×800px ou 1080×1350px)
+                          Imagem Celular / Mobile (1080×1080px)
                         </label>
                         <input
                           type="file"
@@ -1972,7 +2188,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           onChange={async (e) => {
                             const f = e.target.files?.[0];
                             if (f) {
-                              const dataUrl = await compressImageToDataURL(f, 960, 0.80, 440000);
+                              const dataUrl = await compressImageToDataURL(f, 1080, 0.80, 440000);
                               commitData(
                                 {
                                   ...siteData,

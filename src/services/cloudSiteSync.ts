@@ -165,6 +165,20 @@ function buildProductPayload(product: Product, now: number): Record<string, unkn
     spec: clampStr(product.spec, 1000),
     qtdMinima: Math.max(1, Math.floor(Number(product.qtdMinima) || 1)),
     image: clampStr(product.image, 700000),
+    relatedProductIds: Array.isArray(product.relatedProductIds)
+      ? Array.from(
+          new Set(
+            product.relatedProductIds
+              .map((rid) => Math.floor(Number(rid)))
+              .filter(
+                (rid) =>
+                  Number.isFinite(rid) &&
+                  rid >= 1 &&
+                  rid !== Math.floor(Number(product.id))
+              )
+          )
+        ).slice(0, 12)
+      : [],
     updatedAt: now
   };
   if (product.sku && product.sku.trim()) {
@@ -264,7 +278,8 @@ function productsAreEqual(a: Product, b: Product): boolean {
     a.qtdMinima === b.qtdMinima &&
     a.image === b.image &&
     JSON.stringify(a.rooms || []) === JSON.stringify(b.rooms || []) &&
-    JSON.stringify(a.segments || []) === JSON.stringify(b.segments || [])
+    JSON.stringify(a.segments || []) === JSON.stringify(b.segments || []) &&
+    JSON.stringify(a.relatedProductIds || []) === JSON.stringify(b.relatedProductIds || [])
   );
 }
 

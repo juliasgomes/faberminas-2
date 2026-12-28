@@ -415,14 +415,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                     alt={bannerCatalog.title || 'Destaque promocional Faberminas'}
                     referrerPolicy="no-referrer"
                     onError={() => setCatalogBannerBroken(true)}
-                    className={`hidden md:block w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
+                    className={`hidden md:block w-full h-auto ${zoomCls}`}
                   />
                   <img
                     src={mobileSrc}
                     alt={bannerCatalog.title || 'Destaque promocional Faberminas'}
                     referrerPolicy="no-referrer"
                     onError={() => setCatalogBannerBroken(true)}
-                    className={`md:hidden w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
+                    className={`md:hidden block w-full h-auto ${zoomCls}`}
                   />
                 </>
               );
@@ -433,7 +433,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 alt={bannerCatalog.title || 'Destaque promocional Faberminas'}
                 referrerPolicy="no-referrer"
                 onError={() => setCatalogBannerBroken(true)}
-                className={`w-full max-h-72 sm:max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
+                className={`block w-full h-auto ${zoomCls}`}
               />
             );
           };

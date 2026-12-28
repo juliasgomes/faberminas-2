@@ -694,20 +694,42 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         const showBtn = s.showButton !== false && s.ctaLabel;
         const makeWhole = !showBtn && s.ctaLink;
         const hasOverlay = Boolean(s.title || s.subtitle || showBtn);
-        const inner = (s.image ? '<img src="' + esc(s.image) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="absolute inset-0 w-full h-full ' + (hasOverlay ? 'object-cover' : 'object-contain bg-[#003a49]') + '" />' : '') +
-          '<div class="relative max-w-4xl mx-auto px-12 py-16 text-center">' +
-            (s.title ? '<h1 class="text-3xl sm:text-5xl font-extrabold mb-4">' + esc(s.title) + '</h1>' : '') +
-            (s.subtitle ? '<p class="text-base sm:text-lg text-white/90 mb-7">' + esc(s.subtitle) + '</p>' : '') +
-            (showBtn ? '<button type="button" onclick="handleTargetLink(\\'' + esc(s.ctaLink || '#/produtos') + '\\')" class="px-7 py-3.5 rounded-xl bg-white text-[#004d61] font-bold text-sm sm:text-base shadow-xl cursor-pointer">' + esc(s.ctaLabel) + '</button>' : '') +
-          '</div>';
-        const navBtns = slides.length > 1 ? '<button type="button" onclick="event.stopPropagation();window.__prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white text-[#004d61] font-bold">&lsaquo;</button><button type="button" onclick="event.stopPropagation();window.__nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white text-[#004d61] font-bold">&rsaquo;</button>' : '';
+        const hasImage = Boolean(s.image || s.mobileImage);
+        const isPureImage = hasImage && !hasOverlay;
+        const desktopSrc = s.image || s.mobileImage || '';
+        const mobileSrc = s.mobileImage || s.image || '';
+        const hasSepMobile = Boolean(s.mobileImage && s.image && s.mobileImage !== s.image);
+        const ratioCls = hasImage
+          ? (hasSepMobile ? 'aspect-square md:aspect-[1920/600]' : 'aspect-[1920/600]')
+          : 'min-h-[300px] md:min-h-0 md:aspect-[1920/600]';
+        const navBtns = slides.length > 1 ? '<button type="button" onclick="event.stopPropagation();window.__prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 text-[#004d61] font-bold shadow">&lsaquo;</button><button type="button" onclick="event.stopPropagation();window.__nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 text-[#004d61] font-bold shadow">&rsaquo;</button>' : '';
+
+        const imgHtml = isPureImage
+          ? (hasSepMobile
+              ? '<img src="' + esc(desktopSrc) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="hidden md:block w-full h-auto" />' +
+                '<img src="' + esc(mobileSrc) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="md:hidden block w-full h-auto" />'
+              : '<img src="' + esc(desktopSrc) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="block w-full h-auto" />')
+          : hasImage
+          ? (hasSepMobile
+              ? '<img src="' + esc(desktopSrc) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="hidden md:block absolute inset-0 w-full h-full object-contain object-center" />' +
+                '<img src="' + esc(mobileSrc) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="md:hidden block absolute inset-0 w-full h-full object-contain object-center" />'
+              : '<img src="' + esc(desktopSrc) + '" alt="' + esc(s.title || 'Banner Faberminas') + '" onerror="this.style.display=\\'none\\'" class="absolute inset-0 w-full h-full object-contain object-center" />')
+          : '';
+        const overlayHtml = hasOverlay
+          ? (hasImage ? '<div class="absolute inset-0 bg-gradient-to-r from-[#002b36]/85 via-[#004d61]/60 to-transparent pointer-events-none"></div>' : '') +
+            '<div class="relative max-w-4xl mx-auto px-12 py-8 sm:py-10 text-center">' +
+              (s.title ? '<h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold mb-3">' + esc(s.title) + '</h1>' : '') +
+              (s.subtitle ? '<p class="text-sm sm:text-lg text-white/90 mb-5">' + esc(s.subtitle) + '</p>' : '') +
+              (showBtn ? '<button type="button" onclick="handleTargetLink(\\'' + esc(s.ctaLink || '#/produtos') + '\\')" class="px-7 py-3 rounded-xl bg-white text-[#004d61] font-bold text-sm sm:text-base shadow-xl cursor-pointer">' + esc(s.ctaLabel) + '</button>' : '') +
+            '</div>'
+          : '';
+        const frameClass = isPureImage
+          ? 'relative block w-full overflow-hidden'
+          : 'relative w-full ' + ratioCls + ' flex items-center overflow-hidden ' + (hasImage ? 'bg-[#003a49]' : 'bg-arch-grid-dark');
         if (makeWhole) {
-          return '<section class="relative bg-arch-grid-dark text-white min-h-[340px]">' +
-            '<a href="' + esc(s.ctaLink) + '" onclick="event.preventDefault();handleTargetLink(\\'' + esc(s.ctaLink) + '\\')" class="relative min-h-[340px] flex items-center w-full cursor-pointer">' + inner + '</a>' +
-            navBtns +
-          '</section>';
+          return '<section class="relative w-full max-w-[1920px] mx-auto bg-[#003a49] text-white overflow-hidden"><a href="' + esc(s.ctaLink) + '" onclick="event.preventDefault();handleTargetLink(\\'' + esc(s.ctaLink) + '\\')" class="' + frameClass + ' cursor-pointer">' + imgHtml + overlayHtml + '</a>' + navBtns + '</section>';
         }
-        return '<section class="relative bg-arch-grid-dark text-white min-h-[340px] flex items-center">' + inner + navBtns + '</section>';
+        return '<section class="relative w-full max-w-[1920px] mx-auto bg-[#003a49] text-white overflow-hidden"><div class="' + frameClass + '">' + imgHtml + overlayHtml + '</div>' + navBtns + '</section>';
       }
 
 
@@ -936,9 +958,9 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
               const hasLink = Boolean(slot.linkUrl && slot.linkUrl.trim());
               const showBtn = Boolean(slot.showButton && hasLink);
               if (hasLink && !showBtn) {
-                return '<div class="promo-card rounded-2xl overflow-hidden border shadow-sm bg-white"><a href="' + esc(slot.linkUrl) + '" onclick="event.preventDefault();handleTargetLink(\\'' + esc(slot.linkUrl) + '\\')" class="block w-full cursor-pointer"><img src="' + esc(slot.image) + '" alt="' + esc(slot.title || 'Campanha Faberminas') + '" onerror="this.closest(\\'.promo-card\\').style.display=\\'none\\'" class="w-full max-h-80 object-contain bg-white mx-auto" /></a></div>';
+                return '<div class="promo-card rounded-2xl overflow-hidden border shadow-sm bg-white"><a href="' + esc(slot.linkUrl) + '" onclick="event.preventDefault();handleTargetLink(\\'' + esc(slot.linkUrl) + '\\')" class="block w-full cursor-pointer"><img src="' + esc(slot.image) + '" alt="' + esc(slot.title || 'Campanha Faberminas') + '" onerror="this.closest(\\'.promo-card\\').style.display=\\'none\\'" class="block w-full h-auto" /></a></div>';
               }
-              return '<div class="promo-card relative rounded-2xl overflow-hidden border shadow-sm bg-white"><img src="' + esc(slot.image) + '" alt="' + esc(slot.title || 'Campanha Faberminas') + '" onerror="this.closest(\\'.promo-card\\').style.display=\\'none\\'" class="w-full max-h-80 object-contain bg-white mx-auto" />' +
+              return '<div class="promo-card relative rounded-2xl overflow-hidden border shadow-sm bg-white"><img src="' + esc(slot.image) + '" alt="' + esc(slot.title || 'Campanha Faberminas') + '" onerror="this.closest(\\'.promo-card\\').style.display=\\'none\\'" class="block w-full h-auto" />' +
                 (showBtn ? '<div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#002b36]/80 to-transparent flex justify-end"><button type="button" onclick="handleTargetLink(\\'' + esc(slot.linkUrl) + '\\')" class="px-4 py-2 rounded-xl bg-white text-[#004d61] font-bold text-xs shadow cursor-pointer">' + esc(slot.ctaLabel || T_HOME.secondaryBannerLabel || 'Ver ofertas') + ' &rarr;</button></div>' : '') +
               '</div>';
             }).join('') +
@@ -990,7 +1012,15 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
           sku: p.sku || '',
           measures: p.measures && p.measures !== 'Padrão comercial' ? p.measures : ''
         });
-        const related = SITE_DATA.products.filter(x => x.id !== p.id).sort((a, b) => ((b.category === p.category ? 10 : 0) - (a.category === p.category ? 10 : 0)) || (a.id - b.id)).slice(0, 3);
+        const curatedIds = Array.isArray(p.relatedProductIds) ? p.relatedProductIds : [];
+        const curated = curatedIds
+          .map(rid => SITE_DATA.products.find(x => x.id === Number(rid) && x.id !== p.id))
+          .filter(Boolean)
+          .filter((item, idx, arr) => arr.findIndex(y => y.id === item.id) === idx)
+          .slice(0, 12);
+        const related = curated.length > 0
+          ? curated
+          : SITE_DATA.products.filter(x => x.id !== p.id).sort((a, b) => ((b.category === p.category ? 10 : 0) - (a.category === p.category ? 10 : 0)) || (a.id - b.id)).slice(0, 3);
         return '<section class="bg-[#F8FAFC] py-8 sm:py-12"><div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">' +
           '<div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">' +
             '<div><a href="javascript:void(0)" onclick="goHomeSection()" class="hover:text-[#004d61]">Início</a> / ' + (cat ? '<a href="javascript:void(0)" onclick="goCatalog(\\'' + esc(cat.id) + '\\',\\'todos\\',\\'todos\\')" class="hover:text-[#004d61]">' + esc(cat.label) + '</a> / ' : '') + '<strong class="text-[#004d61]">' + esc(p.name) + '</strong></div>' +

@@ -11,6 +11,7 @@ export interface Product {
   spec: string;
   qtdMinima: number;
   image: string;
+  relatedProductIds?: number[];
 }
 
 export interface Category {

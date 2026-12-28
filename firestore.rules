@@ -114,7 +114,8 @@ service cloud.firestore {
       return data.keys().hasAll(['id', 'name', 'category', 'rooms', 'segments', 'spec', 'qtdMinima', 'image'])
         && data.keys().hasOnly([
           'id', 'sku', 'name', 'category', 'rooms', 'segments',
-          'about', 'description', 'measures', 'spec', 'qtdMinima', 'image', 'updatedAt'
+          'about', 'description', 'measures', 'spec', 'qtdMinima', 'image',
+          'relatedProductIds', 'updatedAt'
         ])
         && data.id is int && data.id >= 1
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 240
@@ -128,6 +129,7 @@ service cloud.firestore {
         && isOptionalString(data, 'about', 2000)
         && isOptionalString(data, 'description', 4000)
         && isOptionalString(data, 'measures', 300)
+        && (!('relatedProductIds' in data) || (data.relatedProductIds is list && data.relatedProductIds.size() <= 12 && (data.relatedProductIds.size() == 0 || data.relatedProductIds[0] is number)))
         && isOptionalNumber(data, 'updatedAt');
     }
 
@@ -202,7 +204,8 @@ service cloud.firestore {
         && incoming().id == existing().id
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'sku', 'name', 'category', 'rooms', 'segments',
-          'about', 'description', 'measures', 'spec', 'qtdMinima', 'image', 'updatedAt'
+          'about', 'description', 'measures', 'spec', 'qtdMinima', 'image',
+          'relatedProductIds', 'updatedAt'
         ]);
       allow delete: if isValidId(productId) && isAdmin();
     }

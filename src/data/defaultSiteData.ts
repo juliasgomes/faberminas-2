@@ -461,6 +461,15 @@ export function mergeSiteDataWithDefaults(
         qtdMinima: Math.max(1, Number(p.qtdMinima ?? fallbackProd?.qtdMinima) || 1),
         rooms: Array.isArray(p.rooms) ? p.rooms : fallbackProd?.rooms || [],
         segments: Array.isArray(p.segments) ? p.segments : fallbackProd?.segments || [],
+        relatedProductIds: Array.isArray(p.relatedProductIds)
+          ? Array.from(
+              new Set(
+                p.relatedProductIds
+                  .map((rid) => Math.floor(Number(rid)))
+                  .filter((rid) => Number.isFinite(rid) && rid >= 1 && rid !== p.id)
+              )
+            ).slice(0, 12)
+          : fallbackProd?.relatedProductIds,
         image: sanitizeMediaString(p.image)
       };
     });

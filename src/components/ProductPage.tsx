@@ -37,6 +37,23 @@ function getRecommendedProducts(current: Product, allProducts: Product[], count 
   const others = allProducts.filter((p) => p.id !== current.id);
   if (others.length === 0) return [];
 
+  if (Array.isArray(current.relatedProductIds) && current.relatedProductIds.length > 0) {
+    const byId = new Map<number, Product>();
+    others.forEach((p) => byId.set(p.id, p));
+    const curated: Product[] = [];
+    const seen = new Set<number>();
+    current.relatedProductIds.forEach((rawId) => {
+      const id = Math.floor(Number(rawId));
+      if (!seen.has(id) && byId.has(id)) {
+        seen.add(id);
+        curated.push(byId.get(id)!);
+      }
+    });
+    if (curated.length > 0) {
+      return curated.slice(0, 12);
+    }
+  }
+
   const currentWords = (current.name || '')
     .toLowerCase()
     .normalize('NFD')

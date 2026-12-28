@@ -1294,7 +1294,7 @@ export default function App() {
                                     [promoKey]: true
                                   }))
                                 }
-                                className={`hidden md:block w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
+                                className={`hidden md:block w-full h-auto ${zoomCls}`}
                               />
                               <img
                                 src={mobileSrc}
@@ -1306,7 +1306,7 @@ export default function App() {
                                     [promoKey]: true
                                   }))
                                 }
-                                className={`md:hidden w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
+                                className={`md:hidden block w-full h-auto ${zoomCls}`}
                               />
                             </>
                           );
@@ -1322,7 +1322,7 @@ export default function App() {
                                 [promoKey]: true
                               }))
                             }
-                            className={`w-full max-h-80 object-contain bg-white mx-auto ${zoomCls}`}
+                            className={`block w-full h-auto ${zoomCls}`}
                           />
                         );
                       };

@@ -46,14 +46,12 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
       aria-label="Destaques Principais Faberminas"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative overflow-hidden bg-[#003a49] border-b border-white/15"
+      className="relative w-full max-w-[1920px] mx-auto overflow-hidden bg-[#003a49] border-b border-white/15"
     >
-      {/* Trilho deslizante suave */}
-      <div
-        className="flex transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-        style={{ transform: `translateX(-${safeIndex * 100}%)` }}
-      >
+      {/* Slides empilhados: apenas o slide ativo define a altura exata da seção */}
+      <div className="relative w-full">
         {activeSlides.map((slide, idx) => {
+          const isActive = idx === safeIndex;
           const desktopCandidate = slide.image || slide.mobileImage || '';
           const mobileCandidate = slide.mobileImage || slide.image || '';
           const desktopSrc =
@@ -75,8 +73,63 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
           const hasOverlayText = Boolean(
             slide.title || slide.subtitle || (showBtn && slide.ctaLabel)
           );
-          const fitClass = hasOverlayText ? 'object-cover' : 'object-contain bg-[#003a49]';
-          const slideContent = hasImage ? (
+          const isPureImageSlide = hasImage && !hasOverlayText;
+
+          // Proporção exata: 1920×600px (16:5) no desktop; 1080×1080px (1:1) no mobile quando há arte mobile separada
+          const frameRatioClass = hasImage
+            ? hasSeparateMobile
+              ? 'aspect-square md:aspect-[1920/600]'
+              : 'aspect-[1920/600]'
+            : 'min-h-[300px] md:min-h-0 md:aspect-[1920/600]';
+
+          const slideContent = isPureImageSlide ? (
+            hasSeparateMobile ? (
+              <>
+                {desktopSrc && (
+                  <img
+                    src={desktopSrc}
+                    alt={slide.title || `Banner Faberminas ${idx + 1}`}
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setBrokenSlideImages((prev) => ({
+                        ...prev,
+                        [`${slide.id}:desktop`]: true
+                      }))
+                    }
+                    className={`hidden md:block w-full h-auto ${imgHoverClass}`}
+                  />
+                )}
+                {mobileSrc && (
+                  <img
+                    src={mobileSrc}
+                    alt={slide.title || `Banner Faberminas ${idx + 1}`}
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setBrokenSlideImages((prev) => ({
+                        ...prev,
+                        [`${slide.id}:mobile`]: true
+                      }))
+                    }
+                    className={`md:hidden block w-full h-auto ${imgHoverClass}`}
+                  />
+                )}
+              </>
+            ) : (
+              <img
+                src={desktopSrc || mobileSrc}
+                alt={slide.title || `Banner Faberminas ${idx + 1}`}
+                referrerPolicy="no-referrer"
+                onError={() =>
+                  setBrokenSlideImages((prev) => ({
+                    ...prev,
+                    [`${slide.id}:desktop`]: true,
+                    [`${slide.id}:mobile`]: true
+                  }))
+                }
+                className={`block w-full h-auto ${imgHoverClass}`}
+              />
+            )
+          ) : hasImage ? (
             <>
               {hasSeparateMobile ? (
                 <>
@@ -91,7 +144,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                           [`${slide.id}:desktop`]: true
                         }))
                       }
-                      className={`hidden md:block absolute inset-0 w-full h-full ${fitClass} ${imgHoverClass}`}
+                      className={`hidden md:block absolute inset-0 w-full h-full object-contain object-center ${imgHoverClass}`}
                     />
                   )}
                   {mobileSrc && (
@@ -105,7 +158,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                           [`${slide.id}:mobile`]: true
                         }))
                       }
-                      className={`md:hidden absolute inset-0 w-full h-full ${fitClass} ${imgHoverClass}`}
+                      className={`md:hidden block absolute inset-0 w-full h-full object-contain object-center ${imgHoverClass}`}
                     />
                   )}
                 </>
@@ -121,68 +174,65 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                       [`${slide.id}:mobile`]: true
                     }))
                   }
-                  className={`absolute inset-0 w-full h-full ${fitClass} ${imgHoverClass}`}
+                  className={`absolute inset-0 w-full h-full object-contain object-center ${imgHoverClass}`}
                 />
               )}
-              {(slide.title || slide.subtitle || (showBtn && slide.ctaLabel)) && (
-                <div className="absolute inset-0 bg-gradient-to-r from-[#002b36]/88 via-[#004d61]/65 to-transparent pointer-events-none" />
-              )}
-              {(slide.title || slide.subtitle || (showBtn && slide.ctaLabel)) && (
-                <div className="relative max-w-7xl mx-auto w-full px-10 sm:px-16 py-12 sm:py-16">
-                  <div className="max-w-2xl space-y-4">
-                    {slide.title && (
-                      <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight text-balance">
-                        {slide.title}
-                      </h1>
-                    )}
-                    {slide.subtitle && (
-                      <p className="text-sm sm:text-lg text-white/90 leading-relaxed">
-                        {slide.subtitle}
-                      </p>
-                    )}
-                    {showBtn && slide.ctaLabel && (
-                      <div className="pt-2">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onNavigateCta(slide.ctaLink || '#/produtos');
-                          }}
-                          className="btn-anim min-h-[48px] inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-[#004d61] font-bold text-sm sm:text-base shadow-xl cursor-pointer"
-                        >
-                          <span>{slide.ctaLabel}</span>
-                          <ArrowRight className="w-4 h-4 icon-right" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
+
+              <div className="absolute inset-0 bg-gradient-to-r from-[#002b36]/88 via-[#004d61]/65 to-transparent pointer-events-none" />
+              <div className="relative max-w-7xl mx-auto w-full px-10 sm:px-16 py-6 sm:py-8 lg:py-12">
+                <div className="max-w-2xl space-y-3 sm:space-y-4">
+                  {slide.title && (
+                    <h1 className="text-xl sm:text-3xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight text-balance">
+                      {slide.title}
+                    </h1>
+                  )}
+                  {slide.subtitle && (
+                    <p className="text-xs sm:text-base lg:text-lg text-white/90 leading-relaxed line-clamp-3">
+                      {slide.subtitle}
+                    </p>
+                  )}
+                  {showBtn && slide.ctaLabel && (
+                    <div className="pt-1 sm:pt-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onNavigateCta(slide.ctaLink || '#/produtos');
+                        }}
+                        className="btn-anim min-h-[42px] sm:min-h-[48px] inline-flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-xl bg-white hover:bg-slate-50 text-[#004d61] font-bold text-xs sm:text-base shadow-xl cursor-pointer"
+                      >
+                        <span>{slide.ctaLabel}</span>
+                        <ArrowRight className="w-4 h-4 icon-right" />
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </>
           ) : (
             <>
               <div className="absolute inset-0 hero-glow-overlay pointer-events-none" />
-              <div className="relative max-w-7xl mx-auto w-full px-10 sm:px-16 py-12 sm:py-16">
+              <div className="relative max-w-7xl mx-auto w-full px-10 sm:px-16 py-8 sm:py-10 lg:py-12">
                 <div className="max-w-3xl mx-auto text-center">
-                  <div className="w-14 h-1.5 rounded-full bg-white mx-auto mb-6" />
+                  <div className="w-14 h-1.5 rounded-full bg-white mx-auto mb-4 sm:mb-6" />
                   {idx === 0 ? (
-                    <h1 className="text-2xl sm:text-4xl lg:text-[3.1rem] font-extrabold text-white tracking-tight leading-[1.13] mb-5 text-balance">
+                    <h1 className="text-2xl sm:text-3xl lg:text-[3rem] font-extrabold text-white tracking-tight leading-[1.13] mb-3 sm:mb-4 text-balance">
                       {slide.title}
                     </h1>
                   ) : (
-                    <h2 className="text-2xl sm:text-4xl lg:text-[3.1rem] font-extrabold text-white tracking-tight leading-[1.13] mb-5 text-balance">
+                    <h2 className="text-2xl sm:text-3xl lg:text-[3rem] font-extrabold text-white tracking-tight leading-[1.13] mb-3 sm:mb-4 text-balance">
                       {slide.title}
                     </h2>
                   )}
-                  <p className="text-sm sm:text-lg lg:text-xl text-white/90 font-medium leading-relaxed mb-8 max-w-2xl mx-auto">
+                  <p className="text-sm sm:text-base lg:text-xl text-white/90 font-medium leading-relaxed mb-5 sm:mb-7 max-w-2xl mx-auto">
                     {slide.subtitle}
                   </p>
                   {showBtn && (
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                       <button
                         type="button"
                         onClick={() => onNavigateCta(slide.ctaLink || '#/produtos')}
-                        className="btn-anim w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-[#004d61] font-bold text-sm sm:text-base shadow-xl cursor-pointer"
+                        className="btn-anim w-full sm:w-auto min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 rounded-xl bg-white hover:bg-slate-50 text-[#004d61] font-bold text-sm sm:text-base shadow-xl cursor-pointer"
                       >
                         <span>{slide.ctaLabel || 'Conferir produtos'}</span>
                         <ArrowRight className="w-4 h-4 icon-right" />
@@ -190,7 +240,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                       <button
                         type="button"
                         onClick={() => onNavigateCta('#contato')}
-                        className="btn-anim w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#004d61]/80 hover:bg-[#004d61] text-white border-2 border-white font-semibold text-sm sm:text-base cursor-pointer"
+                        className="btn-anim w-full sm:w-auto min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 rounded-xl bg-[#004d61]/80 hover:bg-[#004d61] text-white border-2 border-white font-semibold text-sm sm:text-base cursor-pointer"
                       >
                         <span>Entrar em contato</span>
                         <ArrowRight className="w-4 h-4 icon-right" />
@@ -202,17 +252,28 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
             </>
           );
 
-          const baseClass = hasImage
-            ? 'relative w-full min-h-[260px] sm:min-h-[380px] lg:min-h-[440px] flex items-center bg-[#004d61]'
-            : 'relative bg-arch-grid-dark min-h-[300px] sm:min-h-[400px] lg:min-h-[430px] flex items-center';
+          const baseClass = isPureImageSlide
+            ? 'relative block w-full overflow-hidden'
+            : hasImage
+              ? `relative w-full ${frameRatioClass} flex items-center bg-[#003a49] overflow-hidden`
+              : `relative w-full ${frameRatioClass} bg-arch-grid-dark flex items-center overflow-hidden`;
 
           return (
-            <div key={slide.id} className="w-full shrink-0 relative">
+            <div
+              key={slide.id}
+              aria-hidden={!isActive}
+              className={`w-full transition-opacity duration-500 ease-in-out ${
+                isActive
+                  ? 'relative z-10 opacity-100'
+                  : 'absolute inset-0 z-0 opacity-0 pointer-events-none overflow-hidden'
+              }`}
+            >
               {makeWholeBannerClickable ? (
                 <a
                   href={slide.ctaLink}
                   target={isExternal ? '_blank' : undefined}
                   rel={isExternal ? 'noopener noreferrer' : undefined}
+                  tabIndex={isActive ? 0 : -1}
                   onClick={(e) => {
                     if (!isExternal) {
                       e.preventDefault();
@@ -220,7 +281,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
                     }
                   }}
                   aria-label={slide.title || `Acessar destaque ${idx + 1}`}
-                  className={`${baseClass} cursor-pointer group block`}
+                  className={`${baseClass} cursor-pointer group`}
                 >
                   {slideContent}
                 </a>
@@ -239,7 +300,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
             type="button"
             onClick={goPrev}
             aria-label="Slide anterior"
-            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-[#004d61] shadow-lg flex items-center justify-center transition cursor-pointer"
+            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-[#004d61] shadow-lg flex items-center justify-center transition cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -248,13 +309,13 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
             type="button"
             onClick={goNext}
             aria-label="Próximo slide"
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-[#004d61] shadow-lg flex items-center justify-center transition cursor-pointer"
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-[#004d61] shadow-lg flex items-center justify-center transition cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
 
           {/* Dots de paginação */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
             {activeSlides.map((s, idx) => (
               <button
                 key={s.id}
