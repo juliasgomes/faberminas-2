@@ -1732,7 +1732,7 @@ export default function App() {
       </main>
 
       {/* RODAPÉ OFICIAL (#004d61) — sem link visível de admin */}
-      <footer className="relative overflow-hidden bg-gradient-to-b from-[#003d4d] via-[#004d61] to-[#003442] text-white pt-14 pb-8 border-t border-white/15">
+      <footer className="relative z-40 overflow-hidden bg-gradient-to-b from-[#003d4d] via-[#004d61] to-[#003442] text-white pt-14 pb-8 border-t border-white/15">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start pb-10 border-b border-white/15">
             {/* Logo + Endereço */}

@@ -36,6 +36,155 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
     { id: 'greeting', sender: 'bot', text: chatbotTexts.greeting }
   ]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const chatDialogRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const updatePositionRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const FOOTER_GAP = 16;
+    const HEADER_GAP = 12;
+    const STACK_GAP = 12;
+    let rafId: number | null = null;
+    let lastLift = -1;
+    let lastMaxChatHeight = -1;
+    let observedFooter: HTMLElement | null = null;
+    let observedHeader: HTMLElement | null = null;
+
+    const applyPosition = () => {
+      rafId = null;
+      const container = containerRef.current;
+      if (!container) return;
+
+      const footer = document.querySelector('footer');
+      const header = document.querySelector('header');
+      const baseBottom = parseFloat(window.getComputedStyle(container).bottom) || 24;
+      const viewportHeight = window.innerHeight;
+      const headerBottomLimit = header
+        ? Math.max(0, header.getBoundingClientRect().bottom) + HEADER_GAP
+        : HEADER_GAP;
+
+      const desiredLift = footer
+        ? Math.max(
+            0,
+            Math.round(viewportHeight - footer.getBoundingClientRect().top + FOOTER_GAP - baseBottom)
+          )
+        : 0;
+
+      const chatEl = chatDialogRef.current;
+      if (chatEl) {
+        const controlsHeight = controlsRef.current?.offsetHeight || 138;
+        const availableWithDesiredLift =
+          viewportHeight - baseBottom - desiredLift - headerBottomLimit;
+        const nextMaxChatHeight = Math.max(
+          180,
+          Math.min(
+            Math.floor(viewportHeight * 0.75),
+            Math.floor(availableWithDesiredLift - controlsHeight - STACK_GAP)
+          )
+        );
+        if (nextMaxChatHeight !== lastMaxChatHeight) {
+          chatEl.style.maxHeight = `${nextMaxChatHeight}px`;
+          lastMaxChatHeight = nextMaxChatHeight;
+        }
+      } else {
+        lastMaxChatHeight = -1;
+      }
+
+      const containerHeight = container.offsetHeight;
+      const finalLift = desiredLift;
+
+      // Mantém a visibilidade limpa: quando o topo ultrapassa o cabeçalho em telas baixas/mobile,
+      // o conjunto desliza por trás do <header> (z-40) sem jamais cobrir cabeçalho nem rodapé.
+      const topAfterLift = viewportHeight - baseBottom - containerHeight - finalLift;
+      const fullyBehindHeader =
+        viewportHeight - baseBottom - finalLift <= (header ? Math.max(0, header.getBoundingClientRect().bottom) : 0);
+
+      if (finalLift !== lastLift) {
+        container.style.transform =
+          finalLift > 0 ? `translate3d(0, -${finalLift}px, 0)` : 'translate3d(0, 0, 0)';
+        lastLift = finalLift;
+      }
+
+      container.style.pointerEvents = fullyBehindHeader ? 'none' : '';
+      container.style.visibility = fullyBehindHeader && topAfterLift < 0 ? 'hidden' : '';
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(applyPosition);
+    };
+
+    updatePositionRef.current = () => {
+      lastLift = -1;
+      lastMaxChatHeight = -1;
+      applyPosition();
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleUpdate) : null;
+
+    const syncObservedLandmarks = (forceUpdate = false) => {
+      const footer = document.querySelector('footer');
+      const header = document.querySelector('header');
+      let changed = false;
+
+      if (footer !== observedFooter) {
+        if (observedFooter && resizeObserver) resizeObserver.unobserve(observedFooter);
+        observedFooter = footer;
+        if (observedFooter && resizeObserver) resizeObserver.observe(observedFooter);
+        changed = true;
+      }
+
+      if (header !== observedHeader) {
+        if (observedHeader && resizeObserver) resizeObserver.unobserve(observedHeader);
+        observedHeader = header;
+        if (observedHeader && resizeObserver) resizeObserver.observe(observedHeader);
+        changed = true;
+      }
+
+      if (forceUpdate || changed) {
+        scheduleUpdate();
+      }
+    };
+
+    if (resizeObserver) {
+      resizeObserver.observe(document.documentElement);
+      if (containerRef.current) resizeObserver.observe(containerRef.current);
+    }
+
+    const mutationObserver =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => syncObservedLandmarks(false))
+        : null;
+    if (mutationObserver) {
+      mutationObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    const handleHashChange = () => syncObservedLandmarks(true);
+
+    syncObservedLandmarks(true);
+    applyPosition();
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('hashchange', handleHashChange);
+    window.addEventListener('load', scheduleUpdate);
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('load', scheduleUpdate);
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    updatePositionRef.current();
+  }, [isOpen]);
 
   const effectiveRules = useMemo(
     () => getEffectiveChatbotRules(chatbotTexts, chatbotRules),
@@ -121,10 +270,14 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
   };
 
   return (
-    <div className="fixed bottom-6 right-6 flex flex-col items-end gap-3 z-50">
+    <div
+      ref={containerRef}
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end gap-3 z-30 will-change-transform"
+    >
       {/* Card Flutuante do Chatbot */}
       {isOpen && (
         <div
+          ref={chatDialogRef}
           role="dialog"
           aria-label={chatbotTexts.title}
           className="w-[calc(100vw-2rem)] sm:w-[340px] max-h-[75vh] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-fade-in"
@@ -172,7 +325,7 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
           </div>
 
           {/* Corpo das mensagens */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F8FAFC] min-h-[220px] max-h-[340px]">
+          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 bg-[#F8FAFC] max-h-[340px]">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -261,6 +414,7 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
         </div>
       )}
 
+      <div ref={controlsRef} className="flex flex-col items-end gap-3">
       {/* Botão Superior: Chatbot (58px × 58px, #004d61) */}
       <div className="relative group flex items-center">
         {!isOpen && chatbotTexts.tooltip && (
@@ -321,6 +475,7 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
           <path d="M16.01 3C8.84 3 3 8.83 3 16c0 2.5.71 4.92 2.04 7.02L3.3 28.7l5.86-1.71A12.94 12.94 0 0 0 16.01 29C23.17 29 29 23.17 29 16S23.17 3 16.01 3Zm0 23.62c-2.17 0-4.29-.58-6.13-1.69l-.44-.26-3.48 1.02 1.05-3.39-.29-.46A10.55 10.55 0 0 1 5.38 16c0-5.86 4.77-10.62 10.63-10.62 5.85 0 10.61 4.76 10.61 10.62 0 5.86-4.76 10.62-10.61 10.62Zm5.82-7.95c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1.01 1.24-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.72-.98-2.36-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.56 1.14 3.07 1.3 3.29.16.21 2.25 3.43 5.44 4.81.76.33 1.35.53 1.82.67.76.24 1.46.21 2.01.13.61-.09 1.88-.77 2.15-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z" />
         </svg>
       </a>
+      </div>
     </div>
   );
 };

@@ -1031,7 +1031,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
               ? '<button type="button" onclick="window.__openProductZoom(' + p.id + ')" aria-label="Ampliar foto" class="lg:col-span-5 relative w-full aspect-[4/3] rounded-xl bg-white border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center p-4 cursor-zoom-in overflow-hidden"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" class="w-full h-full object-contain rounded-lg" /><span aria-hidden="true" class="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#004d61]/90 text-white shadow-md flex items-center justify-center">' + ZOOM_ICON_SVG + '</span></button>'
               : '<div class="lg:col-span-5 aspect-[4/3] rounded-xl bg-[#f1f5f9] border border-slate-200 flex items-center justify-center p-4"><span class="text-sm font-bold text-[#004d61]/60">' + esc(p.sku || 'FABERMINAS') + '</span></div>') +
             '<div class="lg:col-span-7 space-y-4">' +
-              '<div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-500"><div>' + (p.sku ? '<span class="font-mono font-semibold text-[#004d61]">SKU: ' + esc(p.sku) + '</span> · ' : '') + 'Pronta entrega em BH</div><button type="button" onclick="window.__shareProduct(' + JSON.stringify(p.name + ' — Faberminas').replace(/"/g, '&quot;') + ',' + JSON.stringify('Confira ' + p.name + ' na Faberminas:').replace(/"/g, '&quot;') + ')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#004d61] hover:text-[#003a49] cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span id="fm-share-label">Compartilhar</span></button></div>' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-500"><div>' + (p.sku ? '<span class="font-mono font-semibold text-[#004d61]">SKU: ' + esc(p.sku) + '</span>' : '') + '</div><button type="button" onclick="window.__shareProduct(' + JSON.stringify(p.name + ' — Faberminas').replace(/"/g, '&quot;') + ',' + JSON.stringify('Confira ' + p.name + ' na Faberminas:').replace(/"/g, '&quot;') + ')" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#004d61] hover:text-[#003a49] cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span id="fm-share-label">Compartilhar</span></button></div>' +
               '<h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900">' + esc(p.name) + '</h1>' +
               '<p class="text-sm sm:text-base text-slate-600">' + esc(p.about || p.spec || '') + '</p>' +
               '<div class="flex flex-wrap gap-3 pt-2">' +
@@ -1091,7 +1091,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
           '</form>' +
         '</div>' : '';
 
-        return '<div class="fixed bottom-6 right-6 flex flex-col items-end gap-3 z-50">' +
+        return '<div id="fm-floating-assistants" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end gap-3 z-30" style="will-change:transform">' +
           chatCard +
           '<button type="button" onclick="window.__toggleChat()" title="' + esc(T_BOT.tooltip || 'Assistente FaberMinas') + '" aria-label="' + esc(T_BOT.tooltip || 'Assistente FaberMinas') + '" style="width:58px;height:58px" class="rounded-full bg-[#004d61] hover:bg-[#003a49] text-white border-2 border-white shadow-xl flex items-center justify-center cursor-pointer">' +
             (chatOpen ? '<span class="text-2xl font-bold leading-none">×</span>' : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="3"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M9 13v2"/><path d="M15 13v2"/></svg>') +
@@ -1105,7 +1105,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
       function render() {
         parseHash();
         syncBodyLock();
-        const footer = '<footer class="bg-[#004d61] text-white py-10"><div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between gap-4 text-sm">' +
+        const footer = '<footer class="relative z-40 bg-[#004d61] text-white py-10"><div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between gap-4 text-sm">' +
           '<div><p class="font-bold">' + esc(SITE_DATA.legalName) + ' • CNPJ: ' + esc(SITE_DATA.cnpj) + '</p><p class="text-white/80 mt-1">' + esc(T_FTR.description || '') + '</p><p class="text-white/75 mt-1">' + esc(T_FTR.copyrightText || '© 2026 Faberminas. Todos os direitos reservados.') + '</p></div>' +
           '<p class="text-white/80 whitespace-pre-line">' + esc(SITE_DATA.address) + '</p>' +
           '<div class="sr-only"><h2>FaberMinas Distribuidora de Materiais Hospitalares em Belo Horizonte</h2><p>Fornecimento para hospitais, clínicas, consultórios (CNPJ) e cuidados domiciliares (CPF) em BH e Região Metropolitana: colares cervicais, talas metálicas, splints intranasais, malha tubular, meia térmica, fraldas infantis, neonatais e geriátricas, absorventes pós-operatórios, toucas TNT, berços de isopor para ampolas, caixas térmicas e itens neonatais.</p></div>' +
@@ -1118,11 +1118,37 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         document.getElementById('portal-root').innerHTML = renderFloatingAssistants() + renderDrawer() + renderRoomModal() + renderProductDetailModal() + renderImageZoomLightbox();
       }
 
+      var fmFloatRaf = null;
+      function updateFloatingAssistantsPosition() {
+        fmFloatRaf = null;
+        var el = document.getElementById('fm-floating-assistants');
+        if (!el) return;
+        var header = document.querySelector('header');
+        var footer = document.querySelector('footer');
+        var baseBottom = parseFloat(window.getComputedStyle(el).bottom) || 24;
+        var viewportHeight = window.innerHeight;
+        var headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+        var desiredLift = footer ? Math.max(0, Math.round(viewportHeight - footer.getBoundingClientRect().top + 16 - baseBottom)) : 0;
+        el.style.transform = desiredLift > 0 ? 'translate3d(0, -' + desiredLift + 'px, 0)' : 'translate3d(0, 0, 0)';
+        var fullyBehindHeader = viewportHeight - baseBottom - desiredLift <= headerBottom;
+        el.style.pointerEvents = fullyBehindHeader ? 'none' : '';
+        el.style.visibility = fullyBehindHeader ? 'hidden' : '';
+      }
+      function scheduleFloatingUpdate() {
+        if (fmFloatRaf !== null) return;
+        fmFloatRaf = window.requestAnimationFrame(updateFloatingAssistantsPosition);
+      }
+      window.addEventListener('scroll', scheduleFloatingUpdate, { passive: true });
+      window.addEventListener('resize', scheduleFloatingUpdate, { passive: true });
       window.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && zoomImage) window.__closeImageZoom();
       });
-      window.addEventListener('hashchange', render);
+      window.addEventListener('hashchange', function () {
+        render();
+        scheduleFloatingUpdate();
+      });
       render();
+      scheduleFloatingUpdate();
     })();
   </script>
 </body>

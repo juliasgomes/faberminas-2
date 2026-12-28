@@ -325,12 +325,6 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                         SKU: {product.sku}
                       </span>
                     )}
-                    {product.sku && (
-                      <span aria-hidden="true" className="text-slate-300">
-                        ·
-                      </span>
-                    )}
-                    <span>Pronta entrega em BH</span>
                   </div>
 
                   <button
