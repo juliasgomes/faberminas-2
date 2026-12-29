@@ -1050,9 +1050,19 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
             '<tr class="border-b"><th class="py-3 text-left text-slate-500">Especificação</th><td class="py-3 text-slate-900 font-medium">' + esc(p.spec || '') + '</td></tr>' +
             (p.sku ? '<tr><th class="py-3 text-left text-slate-500">Código (SKU)</th><td class="py-3 font-mono text-slate-900 font-medium">' + esc(p.sku) + '</td></tr>' : '') +
           '</table>' + (p.description ? '<div class="mt-4 pt-4 border-t text-sm text-slate-600"><strong class="text-slate-900">Aplicação e cuidados:</strong> ' + esc(p.description) + '</div>' : '') + '</section>' +
-          '<section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8"><h2 class="text-xl font-bold text-[#004d61] mb-4">' + esc(T_PROD.recommendedTitle || 'Produtos recomendados') + '</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-4">' +
+          '<section class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">' +
+            '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
+              '<h2 class="text-xl font-bold text-[#004d61]">' + esc(T_PROD.recommendedTitle || 'Produtos recomendados') + '</h2>' +
+              (related.length > 3
+                ? '<div class="flex items-center gap-1.5">' +
+                    '<button id="fm-rel-prev" type="button" onclick="window.__scrollRelated(-1)" aria-label="Ver recomendados anteriores" class="w-9 h-9 rounded-full border border-slate-300 bg-white text-[#004d61] hover:border-[#004d61] hover:bg-[#eef5f7] disabled:opacity-35 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed">&#8249;</button>' +
+                    '<button id="fm-rel-next" type="button" onclick="window.__scrollRelated(1)" aria-label="Ver próximos recomendados" class="w-9 h-9 rounded-full border border-slate-300 bg-white text-[#004d61] hover:border-[#004d61] hover:bg-[#eef5f7] disabled:opacity-35 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed">&#8250;</button>' +
+                  '</div>'
+                : '') +
+            '</div>' +
+            '<div id="fm-rel-track" class="' + (related.length > 3 ? 'fm-no-scrollbar flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1' : 'grid grid-cols-1 md:grid-cols-3 gap-4') + '">' +
             related.map(r =>
-              '<article onclick="openProductDetail(' + r.id + ')" class="border border-slate-200 rounded-xl bg-[#fbfdfe] p-4 flex flex-col justify-between gap-3 cursor-pointer hover:border-[#004d61]/50 transition">' +
+              '<article onclick="openProductDetail(' + r.id + ')" class="' + (related.length > 3 ? 'w-[86%] sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-2rem)/3)] shrink-0 snap-start ' : '') + 'border border-slate-200 rounded-xl bg-[#fbfdfe] p-4 flex flex-col justify-between gap-3 cursor-pointer hover:border-[#004d61]/50 transition">' +
                 '<div class="space-y-2.5">' +
                   '<div class="flex items-start gap-3">' +
                     '<div class="w-16 h-16 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden p-1">' +
@@ -1128,6 +1138,28 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         document.getElementById('app').innerHTML = renderHeader() + '<main>' + mainHtml + '</main>' + footer;
         document.getElementById('portal-root').innerHTML = renderFloatingAssistants() + renderDrawer() + renderRoomModal() + renderProductDetailModal() + renderImageZoomLightbox();
         wireChatChips();
+        wireRelatedCarousel();
+      }
+
+      window.__scrollRelated = function (dir) {
+        var el = document.getElementById('fm-rel-track');
+        if (!el) return;
+        var card = el.querySelector('article');
+        var step = card ? card.offsetWidth + 16 : Math.max(260, el.clientWidth * 0.85);
+        el.scrollBy({ left: dir * step, behavior: 'smooth' });
+      };
+      function wireRelatedCarousel() {
+        var el = document.getElementById('fm-rel-track');
+        var prevBtn = document.getElementById('fm-rel-prev');
+        var nextBtn = document.getElementById('fm-rel-next');
+        if (!el || !prevBtn || !nextBtn) return;
+        function syncArrows() {
+          var maxScroll = el.scrollWidth - el.clientWidth;
+          prevBtn.disabled = el.scrollLeft <= 4;
+          nextBtn.disabled = maxScroll - el.scrollLeft <= 4;
+        }
+        el.addEventListener('scroll', syncArrows, { passive: true });
+        window.requestAnimationFrame(syncArrows);
       }
 
       window.__scrollChatChips = function (dir) {

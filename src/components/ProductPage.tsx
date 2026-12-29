@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   MessageCircle,
   Minus,
@@ -130,6 +132,54 @@ export const ProductPage: React.FC<ProductPageProps> = ({
     () => (product ? getRecommendedProducts(product, allProducts, 3) : []),
     [product, allProducts]
   );
+
+  const hasRelatedCarousel = recommended.length > 3;
+  const relatedTrackRef = useRef<HTMLDivElement>(null);
+  const [canScrollRelatedPrev, setCanScrollRelatedPrev] = useState(false);
+  const [canScrollRelatedNext, setCanScrollRelatedNext] = useState(false);
+
+  const updateRelatedScrollState = useCallback(() => {
+    const el = relatedTrackRef.current;
+    if (!el) {
+      setCanScrollRelatedPrev(false);
+      setCanScrollRelatedNext(false);
+      return;
+    }
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setCanScrollRelatedPrev(el.scrollLeft > 4);
+    setCanScrollRelatedNext(maxScroll - el.scrollLeft > 4);
+  }, []);
+
+  useEffect(() => {
+    const el = relatedTrackRef.current;
+    if (!hasRelatedCarousel || !el) return;
+    el.scrollLeft = 0;
+
+    const handleScroll = () => updateRelatedScrollState();
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateRelatedScrollState) : null;
+    resizeObserver?.observe(el);
+
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    const raf = window.requestAnimationFrame(updateRelatedScrollState);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      el.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      resizeObserver?.disconnect();
+    };
+  }, [hasRelatedCarousel, product?.id, recommended.length, updateRelatedScrollState]);
+
+  const scrollRelatedBy = (direction: -1 | 1) => {
+    const el = relatedTrackRef.current;
+    if (!el) return;
+    const firstCard = el.querySelector('article') as HTMLElement | null;
+    const gap = window.innerWidth >= 640 ? 20 : 16;
+    const step = firstCard ? firstCard.offsetWidth + gap : Math.max(260, el.clientWidth * 0.85);
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
 
   if (!product) {
     return (
@@ -466,20 +516,51 @@ export const ProductPage: React.FC<ProductPageProps> = ({
         {/* Bloco 3: Produtos Recomendados (com miniatura e descrição curta) */}
         {recommended.length > 0 && (
           <section className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm">
-            <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <h2 className="text-xl font-bold text-[#004d61]">
                 {texts.recommendedTitle}
               </h2>
-              <button
-                type="button"
-                onClick={onBackToCatalog}
-                className="text-sm font-semibold text-[#004d61] hover:underline underline-offset-4 cursor-pointer"
-              >
-                Ver todos os itens
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onBackToCatalog}
+                  className="text-sm font-semibold text-[#004d61] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                >
+                  Ver todos os itens
+                </button>
+                {hasRelatedCarousel && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollRelatedBy(-1)}
+                      disabled={!canScrollRelatedPrev}
+                      aria-label="Ver recomendados anteriores"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-300 bg-white text-[#004d61] hover:border-[#004d61] hover:bg-[#eef5f7] disabled:opacity-35 disabled:hover:bg-white disabled:hover:border-slate-300 flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollRelatedBy(1)}
+                      disabled={!canScrollRelatedNext}
+                      aria-label="Ver próximos recomendados"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-300 bg-white text-[#004d61] hover:border-[#004d61] hover:bg-[#eef5f7] disabled:opacity-35 disabled:hover:bg-white disabled:hover:border-slate-300 flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <div
+              ref={hasRelatedCarousel ? relatedTrackRef : undefined}
+              className={
+                hasRelatedCarousel
+                  ? 'flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden pb-1'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5'
+              }
+            >
               {recommended.map((item) => {
                 const itemCat = categories.find((c) => c.id === item.category);
                 const showThumb = Boolean(item.image) && !brokenRelatedImgs[item.id];
@@ -494,7 +575,11 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                   <article
                     key={item.id}
                     onClick={() => onSelectProduct(item)}
-                    className="product-card border border-slate-200 rounded-xl bg-[#fbfdfe] overflow-hidden flex flex-col justify-between cursor-pointer group"
+                    className={`product-card border border-slate-200 rounded-xl bg-[#fbfdfe] overflow-hidden flex flex-col justify-between cursor-pointer group ${
+                      hasRelatedCarousel
+                        ? 'w-[86%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] shrink-0 snap-start'
+                        : ''
+                    }`}
                   >
                     <div className="p-4 space-y-3">
                       <div className="flex items-start gap-3.5">
