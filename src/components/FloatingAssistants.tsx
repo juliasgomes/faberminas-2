@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { MessageCircle, Send, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, Send, X } from 'lucide-react';
 import { ChatbotRule, Product, SiteTexts } from '../types';
 import { onlyDigits } from '../utils/helpers';
 import { getEffectiveChatbotRules, matchChatbotReply } from '../utils/chatbotEngine';
@@ -73,14 +73,15 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
 
       const chatEl = chatDialogRef.current;
       if (chatEl) {
-        const controlsHeight = controlsRef.current?.offsetHeight || 138;
+        const isSideBySide = window.innerWidth >= 640;
+        const controlsHeight = isSideBySide ? 0 : (controlsRef.current?.offsetHeight || 68) + STACK_GAP;
         const availableWithDesiredLift =
           viewportHeight - baseBottom - desiredLift - headerBottomLimit;
         const nextMaxChatHeight = Math.max(
           180,
           Math.min(
-            Math.floor(viewportHeight * 0.75),
-            Math.floor(availableWithDesiredLift - controlsHeight - STACK_GAP)
+            Math.floor(viewportHeight * 0.88),
+            Math.floor(availableWithDesiredLift - controlsHeight)
           )
         );
         if (nextMaxChatHeight !== lastMaxChatHeight) {
@@ -197,6 +198,97 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
     [effectiveRules]
   );
 
+  const hasUserMessage = useMemo(
+    () => messages.some((m) => m.sender === 'user'),
+    [messages]
+  );
+
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const [chipsScrollState, setChipsScrollState] = useState({ left: false, right: false });
+  const chipsDragRef = useRef<{ active: boolean; startX: number; scrollLeft: number; moved: boolean }>({
+    active: false,
+    startX: 0,
+    scrollLeft: 0,
+    moved: false
+  });
+
+  const updateChipsScrollState = () => {
+    const el = chipsRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    const nextLeft = el.scrollLeft > 2;
+    const nextRight = maxScroll - el.scrollLeft > 2;
+    setChipsScrollState((prev) =>
+      prev.left === nextLeft && prev.right === nextRight ? prev : { left: nextLeft, right: nextRight }
+    );
+  };
+
+  useEffect(() => {
+    if (!isOpen || !hasUserMessage || quickReplies.length === 0) return;
+    const el = chipsRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+
+    const handleScroll = () => updateChipsScrollState();
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateChipsScrollState) : null;
+    resizeObserver?.observe(el);
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    const raf = window.requestAnimationFrame(updateChipsScrollState);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      el.removeEventListener('wheel', handleWheel);
+      el.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      resizeObserver?.disconnect();
+    };
+  }, [isOpen, hasUserMessage, quickReplies.length]);
+
+  const scrollChipsBy = (direction: -1 | 1) => {
+    const el = chipsRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * 170, behavior: 'smooth' });
+  };
+
+  const handleChipsMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = chipsRef.current;
+    if (!el || e.button !== 0) return;
+    chipsDragRef.current = {
+      active: true,
+      startX: e.clientX,
+      scrollLeft: el.scrollLeft,
+      moved: false
+    };
+  };
+
+  const handleChipsMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = chipsRef.current;
+    const drag = chipsDragRef.current;
+    if (!el || !drag.active) return;
+    const dx = e.clientX - drag.startX;
+    if (Math.abs(dx) > 5) {
+      drag.moved = true;
+    }
+    if (drag.moved) {
+      el.scrollLeft = drag.scrollLeft - dx;
+    }
+  };
+
+  const stopChipsDrag = () => {
+    chipsDragRef.current.active = false;
+  };
+
   const whatsDigits = onlyDigits(whatsapp);
   const buildWhatsUrl = (customText?: string) =>
     `https://wa.me/${whatsDigits}?text=${encodeURIComponent(
@@ -272,7 +364,9 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end gap-3 z-30 will-change-transform"
+      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end gap-3 z-30 will-change-transform ${
+        isOpen ? 'sm:flex-row sm:items-end' : ''
+      }`}
     >
       {/* Card Flutuante do Chatbot */}
       {isOpen && (
@@ -280,7 +374,7 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
           ref={chatDialogRef}
           role="dialog"
           aria-label={chatbotTexts.title}
-          className="w-[calc(100vw-2rem)] sm:w-[340px] max-h-[75vh] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-fade-in"
+          className="w-[calc(100vw-2rem)] sm:w-[400px] h-[min(88vh,720px)] max-h-[88vh] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-fade-in"
         >
           {/* Cabeçalho #004d61 */}
           <div className="bg-[#004d61] text-white px-4 py-3.5 flex items-center justify-between gap-3 shrink-0">
@@ -325,7 +419,7 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
           </div>
 
           {/* Corpo das mensagens */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 bg-[#F8FAFC] max-h-[340px]">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC]">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -373,27 +467,82 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
               </div>
             ))}
 
-            {/* Botões de Resposta Rápida configuráveis no #/admin */}
-            <div className="pt-1 flex flex-wrap gap-1.5">
-              {quickReplies.map((qr) => (
-                <button
-                  key={qr.id}
-                  type="button"
-                  onClick={() => appendReply(qr.label, qr.answer, true)}
-                  className="text-left text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-xl bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 transition cursor-pointer shadow-2xs"
-                >
-                  {qr.label}
-                </button>
-              ))}
-            </div>
+            {/* Botões de Resposta Rápida configuráveis no #/admin (estado inicial) */}
+            {!hasUserMessage && quickReplies.length > 0 && (
+              <div className="pt-1 flex flex-wrap gap-1.5">
+                {quickReplies.map((qr) => (
+                  <button
+                    key={qr.id}
+                    type="button"
+                    onClick={() => appendReply(qr.label, qr.answer, true)}
+                    className="text-left text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-xl bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 transition cursor-pointer shadow-2xs"
+                  >
+                    {qr.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div ref={messagesEndRef} />
           </div>
 
+          {/* Barra horizontal de cápsulas após a primeira mensagem enviada */}
+          {hasUserMessage && quickReplies.length > 0 && (
+            <div className="relative bg-white border-t border-slate-200 flex items-center shrink-0">
+              {chipsScrollState.left && (
+                <button
+                  type="button"
+                  onClick={() => scrollChipsBy(-1)}
+                  aria-label="Ver sugestões anteriores"
+                  className="ml-1.5 w-6 h-6 rounded-full bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 shadow-xs flex items-center justify-center shrink-0 cursor-pointer transition"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <div
+                ref={chipsRef}
+                onMouseDown={handleChipsMouseDown}
+                onMouseMove={handleChipsMouseMove}
+                onMouseUp={stopChipsDrag}
+                onMouseLeave={stopChipsDrag}
+                className="flex-1 min-w-0 px-2.5 py-2 flex flex-nowrap overflow-x-auto gap-2 select-none cursor-grab active:cursor-grabbing [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {quickReplies.map((qr) => (
+                  <button
+                    key={qr.id}
+                    type="button"
+                    onClick={() => {
+                      if (chipsDragRef.current.moved) {
+                        chipsDragRef.current.moved = false;
+                        return;
+                      }
+                      appendReply(qr.label, qr.answer, true);
+                    }}
+                    className="whitespace-nowrap shrink-0 text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-xl bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 transition cursor-pointer shadow-2xs"
+                  >
+                    {qr.label}
+                  </button>
+                ))}
+              </div>
+              {chipsScrollState.right && (
+                <button
+                  type="button"
+                  onClick={() => scrollChipsBy(1)}
+                  aria-label="Ver mais sugestões"
+                  className="mr-1.5 w-6 h-6 rounded-full bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 shadow-xs flex items-center justify-center shrink-0 cursor-pointer transition"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Input de Pergunta */}
           <form
             onSubmit={handleSubmit}
-            className="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0"
+            className={`p-2.5 bg-white border-t flex items-center gap-2 shrink-0 ${
+              hasUserMessage && quickReplies.length > 0 ? 'border-slate-100' : 'border-slate-200'
+            }`}
           >
             <input
               type="text"
@@ -414,7 +563,12 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
         </div>
       )}
 
-      <div ref={controlsRef} className="flex flex-col items-end gap-3">
+      <div
+        ref={controlsRef}
+        className={`flex items-end gap-3 shrink-0 ${
+          isOpen ? 'flex-row items-center sm:flex-col sm:items-end' : 'flex-col'
+        }`}
+      >
       {/* Botão Superior: Chatbot (58px × 58px, #004d61) */}
       <div className="relative group flex items-center">
         {!isOpen && chatbotTexts.tooltip && (

@@ -184,6 +184,8 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
     .svg-room-zone { cursor: pointer; touch-action: manipulation; transition: transform .25s ease, filter .25s ease; }
     .svg-room-zone:hover { transform: translateY(-4px); filter: drop-shadow(0 10px 16px rgba(0,77,97,0.22)); }
     .svg-room-zone:hover .room-floor { fill: #004d61; fill-opacity: 0.14; stroke: #004d61; stroke-width: 2.5; }
+    .fm-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .fm-no-scrollbar::-webkit-scrollbar { display: none; }
   </style>
   <script id="initial-site-data">
     const INITIAL_SITE_DATA = ${serializedJson};
@@ -1070,35 +1072,44 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
       function renderFloatingAssistants() {
         const waBase = T_WA.floatingContact || 'Olá! Vim pelo site da FaberMinas e gostaria de atendimento.';
         const waHref = 'https://wa.me/' + digits(SITE_DATA.whatsapp) + '?text=' + encodeURIComponent(waBase);
-        const qrButtons = CHAT_QUICK_REPLIES.map((rule, idx) => '<button type="button" onclick="window.__chatQuickReply(' + idx + ')" class="text-left text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 cursor-pointer">' + esc(rule.label) + '</button>').join('');
+        const hasUserMsg = chatMsgs.some(m => m.sender === 'user');
+        const qrButtonsInitial = CHAT_QUICK_REPLIES.map((rule, idx) => '<button type="button" onclick="window.__chatQuickReply(' + idx + ')" class="text-left text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 cursor-pointer">' + esc(rule.label) + '</button>').join('');
+        const qrButtonsBar = CHAT_QUICK_REPLIES.map((rule, idx) => '<button type="button" onclick="window.__chatQuickReply(' + idx + ')" class="whitespace-nowrap shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 cursor-pointer">' + esc(rule.label) + '</button>').join('');
 
-        const chatCard = chatOpen ? '<div style="width:min(340px,calc(100vw - 2rem));border-radius:16px" class="bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col">' +
-          '<div class="bg-[#004d61] text-white px-4 py-3 flex items-center justify-between gap-2">' +
+        const chatCard = chatOpen ? '<div style="width:min(400px,calc(100vw - 2rem));height:min(88vh,720px);border-radius:16px" class="bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col">' +
+          '<div class="bg-[#004d61] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">' +
             '<div><p class="text-sm font-bold leading-tight">' + esc(T_BOT.title || 'Assistente FaberMinas') + '</p><p class="text-[11px] text-white/80">' + esc(T_BOT.subtitle || 'Atendimento rápido online') + '</p></div>' +
             '<button type="button" onclick="window.__toggleChat()" aria-label="Fechar assistente" class="w-8 h-8 rounded-lg hover:bg-white/15 font-bold cursor-pointer">×</button>' +
           '</div>' +
-          '<div id="fm-chat-body" class="p-3.5 space-y-2.5 bg-[#F8FAFC] overflow-y-auto" style="min-height:200px;max-height:310px">' +
+          '<div id="fm-chat-body" class="flex-1 min-h-0 p-4 space-y-2.5 bg-[#F8FAFC] overflow-y-auto">' +
             chatMsgs.map(m => '<div class="flex flex-col ' + (m.sender === 'user' ? 'items-end' : 'items-start') + '">' +
               '<div class="max-w-[88%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-line ' + (m.sender === 'user' ? 'bg-[#004d61] text-white' : 'bg-white text-slate-700 border border-slate-200') + '">' + esc(m.text) + '</div>' +
               (m.prods && m.prods.length ? '<div class="mt-1 flex flex-col gap-1 w-full max-w-[88%]">' + m.prods.map(p => '<button type="button" onclick="window.__toggleChat();openProductDetail(' + p.id + ')" class="text-left px-3 py-1 rounded-xl bg-white hover:bg-[#eef5f7] border border-[#004d61]/25 text-xs font-semibold text-[#004d61] cursor-pointer truncate">Ver: ' + esc(p.name) + (p.sku ? ' (' + esc(p.sku) + ')' : '') + '</button>').join('') + '</div>' : '') +
               (m.cta ? '<a href="https://wa.me/' + digits(SITE_DATA.whatsapp) + '?text=' + encodeURIComponent(m.qText ? waBase + '\\n\\nDúvida: ' + m.qText : waBase) + '" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center px-3 py-1 rounded-xl bg-[#004d61] text-white text-xs font-bold">' + esc(T_BOT.whatsappContinueLabel || 'Continuar no WhatsApp') + '</a>' : '') +
             '</div>').join('') +
-            '<div class="pt-1 flex flex-wrap gap-1.5">' + qrButtons + '</div>' +
+            (!hasUserMsg && qrButtonsInitial ? '<div class="pt-1 flex flex-wrap gap-1.5">' + qrButtonsInitial + '</div>' : '') +
           '</div>' +
-          '<form onsubmit="window.__chatSubmit(event)" class="p-2.5 bg-white border-t border-slate-200 flex gap-2">' +
+          (hasUserMsg && qrButtonsBar ? '<div class="relative bg-white border-t border-slate-200 flex items-center shrink-0">' +
+            '<button id="fm-chips-prev" type="button" onclick="window.__scrollChatChips(-1)" aria-label="Ver sugestões anteriores" style="display:none" class="ml-1.5 w-6 h-6 rounded-full bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 shadow-xs items-center justify-center shrink-0 cursor-pointer">&#8249;</button>' +
+            '<div id="fm-chat-chips" class="fm-no-scrollbar flex-1 min-w-0 px-2.5 py-2 flex flex-nowrap overflow-x-auto gap-2 select-none cursor-grab">' + qrButtonsBar + '</div>' +
+            '<button id="fm-chips-next" type="button" onclick="window.__scrollChatChips(1)" aria-label="Ver mais sugestões" style="display:none" class="mr-1.5 w-6 h-6 rounded-full bg-white hover:bg-[#eef5f7] text-[#004d61] border border-[#004d61]/25 shadow-xs items-center justify-center shrink-0 cursor-pointer">&#8250;</button>' +
+          '</div>' : '') +
+          '<form onsubmit="window.__chatSubmit(event)" class="p-2.5 bg-white border-t ' + (hasUserMsg && qrButtonsBar ? 'border-slate-100' : 'border-slate-200') + ' flex gap-2">' +
             '<input id="fm-chat-input" type="text" placeholder="' + esc(T_BOT.inputPlaceholder || 'Digite sua dúvida...') + '" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50 focus:outline-none" />' +
             '<button type="submit" class="px-3 py-2 rounded-xl bg-[#004d61] text-white text-xs font-bold cursor-pointer">Enviar</button>' +
           '</form>' +
         '</div>' : '';
 
-        return '<div id="fm-floating-assistants" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end gap-3 z-30" style="will-change:transform">' +
+        return '<div id="fm-floating-assistants" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end gap-3 z-30' + (chatOpen ? ' sm:flex-row sm:items-end' : '') + '" style="will-change:transform">' +
           chatCard +
+          '<div class="flex gap-3 shrink-0 ' + (chatOpen ? 'flex-row items-center sm:flex-col sm:items-end' : 'flex-col items-end') + '">' +
           '<button type="button" onclick="window.__toggleChat()" title="' + esc(T_BOT.tooltip || 'Assistente FaberMinas') + '" aria-label="' + esc(T_BOT.tooltip || 'Assistente FaberMinas') + '" style="width:58px;height:58px" class="rounded-full bg-[#004d61] hover:bg-[#003a49] text-white border-2 border-white shadow-xl flex items-center justify-center cursor-pointer">' +
             (chatOpen ? '<span class="text-2xl font-bold leading-none">×</span>' : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="3"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M9 13v2"/><path d="M15 13v2"/></svg>') +
           '</button>' +
           '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" aria-label="Falar pelo WhatsApp" title="Falar no WhatsApp" style="width:68px;height:68px;background:#004d61" class="rounded-full text-white border-2 border-white shadow-2xl flex items-center justify-center cursor-pointer">' +
             '<svg width="36" height="36" viewBox="0 0 32 32" fill="currentColor"><path d="M16.01 3C8.84 3 3 8.83 3 16c0 2.5.71 4.92 2.04 7.02L3.3 28.7l5.86-1.71A12.94 12.94 0 0 0 16.01 29C23.17 29 29 23.17 29 16S23.17 3 16.01 3Zm0 23.62c-2.17 0-4.29-.58-6.13-1.69l-.44-.26-3.48 1.02 1.05-3.39-.29-.46A10.55 10.55 0 0 1 5.38 16c0-5.86 4.77-10.62 10.63-10.62 5.85 0 10.61 4.76 10.61 10.62 0 5.86-4.76 10.62-10.61 10.62Zm5.82-7.95c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1.01 1.24-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.72-.98-2.36-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.56 1.14 3.07 1.3 3.29.16.21 2.25 3.43 5.44 4.81.76.33 1.35.53 1.82.67.76.24 1.46.21 2.01.13.61-.09 1.88-.77 2.15-1.51.26-.74.26-1.38.18-1.51-.08-.13-.29-.21-.61-.37Z"/></svg>' +
           '</a>' +
+          '</div>' +
         '</div>';
       }
 
@@ -1116,6 +1127,50 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
           : (route.startsWith('#/produtos') ? renderCatalog() : renderHome());
         document.getElementById('app').innerHTML = renderHeader() + '<main>' + mainHtml + '</main>' + footer;
         document.getElementById('portal-root').innerHTML = renderFloatingAssistants() + renderDrawer() + renderRoomModal() + renderProductDetailModal() + renderImageZoomLightbox();
+        wireChatChips();
+      }
+
+      window.__scrollChatChips = function (dir) {
+        var el = document.getElementById('fm-chat-chips');
+        if (!el) return;
+        el.scrollBy({ left: dir * 170, behavior: 'smooth' });
+      };
+      function wireChatChips() {
+        var el = document.getElementById('fm-chat-chips');
+        var prevBtn = document.getElementById('fm-chips-prev');
+        var nextBtn = document.getElementById('fm-chips-next');
+        if (!el) return;
+        function syncArrows() {
+          var maxScroll = el.scrollWidth - el.clientWidth;
+          if (prevBtn) prevBtn.style.display = el.scrollLeft > 2 ? 'flex' : 'none';
+          if (nextBtn) nextBtn.style.display = maxScroll - el.scrollLeft > 2 ? 'flex' : 'none';
+        }
+        el.addEventListener('wheel', function (e) {
+          if (el.scrollWidth <= el.clientWidth) return;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            el.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+        el.addEventListener('scroll', syncArrows, { passive: true });
+        var dragging = false, startX = 0, startLeft = 0, moved = false;
+        el.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          dragging = true; startX = e.clientX; startLeft = el.scrollLeft; moved = false;
+        });
+        el.addEventListener('mousemove', function (e) {
+          if (!dragging) return;
+          var dx = e.clientX - startX;
+          if (Math.abs(dx) > 5) moved = true;
+          if (moved) el.scrollLeft = startLeft - dx;
+        });
+        function stopDrag() { dragging = false; }
+        el.addEventListener('mouseup', stopDrag);
+        el.addEventListener('mouseleave', stopDrag);
+        el.addEventListener('click', function (e) {
+          if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
+        window.requestAnimationFrame(syncArrows);
       }
 
       var fmFloatRaf = null;
