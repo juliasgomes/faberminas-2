@@ -39,6 +39,7 @@ import {
   renderLucideIcon,
   resolveLogoSrc
 } from './utils/helpers';
+import { lockBodyScroll } from './utils/bodyScrollLock';
 import { User } from 'firebase/auth';
 import { HeroBannerCarousel } from './components/HeroBannerCarousel';
 import { PopularProductsCarousel } from './components/PopularProductsCarousel';
@@ -182,6 +183,11 @@ export default function App() {
   const [brokenPromoImages, setBrokenPromoImages] = useState<Record<string, boolean>>({});
   const [brokenAboutImage, setBrokenAboutImage] = useState(false);
   const [zoomImage, setZoomImage] = useState<{ src: string; alt: string } | null>(null);
+
+  useEffect(() => {
+    if (!privacyModalOpen) return;
+    return lockBodyScroll();
+  }, [privacyModalOpen]);
 
   useEffect(() => {
     setLogoLoadStage('primary');
@@ -888,7 +894,7 @@ export default function App() {
                     </div>
                   ) : (
                     <>
-                      <ul className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                      <ul className="divide-y divide-slate-100 max-h-80 overflow-y-auto overscroll-contain">
                         {headerSearchMatches.map((item) => {
                           const cat = siteData.categories.find((c) => c.id === item.category);
                           const showImg = Boolean(item.image) && !brokenSearchThumbs[item.id];
@@ -1026,7 +1032,7 @@ export default function App() {
                       <ChevronRight className="w-3.5 h-3.5 text-[#004d61]/70 shrink-0" />
                     </button>
 
-                    <div className="grid grid-cols-2 divide-x divide-slate-100 max-h-[65vh] overflow-y-auto sidebar-scroll">
+                    <div className="grid grid-cols-2 divide-x divide-slate-100 max-h-[65vh] overflow-y-auto overscroll-contain sidebar-scroll">
                       <div className="py-1.5">
                         {siteData.categories.map((cat) => (
                           <button
@@ -1158,7 +1164,7 @@ export default function App() {
                 </button>
 
                 {mobileProductsExpanded && (
-                  <div className="pl-4 pr-2 py-1 space-y-1 bg-[#002b36]/40 rounded-lg mt-1 max-h-60 overflow-y-auto">
+                  <div className="pl-4 pr-2 py-1 space-y-1 bg-[#002b36]/40 rounded-lg mt-1 max-h-60 overflow-y-auto overscroll-contain">
                     <button
                       type="button"
                       onClick={() => navigateToCatalog('todos', 'todos', 'todos')}
@@ -2064,12 +2070,12 @@ export default function App() {
       {privacyModalOpen && (
         <div
           onClick={() => setPrivacyModalOpen(false)}
-          style={{ backdropFilter: 'blur(8px)' }}
-          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 animate-fade-in"
+          style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 animate-fade-in overscroll-none touch-none"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-xl border border-slate-200 border-t-4 border-t-[#004d61] space-y-4"
+            className="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-xl border border-slate-200 border-t-4 border-t-[#004d61] space-y-4 overscroll-none"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
@@ -2087,7 +2093,7 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="text-sm text-slate-600 space-y-3 leading-relaxed max-h-[62vh] overflow-y-auto pr-1">
+            <div className="text-sm text-slate-600 space-y-3 leading-relaxed max-h-[62vh] overflow-y-auto overscroll-contain touch-pan-y pr-1">
               <p>
                 A <strong className="text-slate-800">{siteData.legalName}</strong> (CNPJ: {siteData.cnpj}), com sede na{' '}
                 {siteData.address.replace(/\n/g, ', ')}, respeita a privacidade e a proteção dos dados pessoais de seus clientes, parceiros e visitantes, em conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).

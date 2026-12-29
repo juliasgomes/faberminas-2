@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Category, Product, RoomZone } from '../types';
 import { renderLucideIcon } from '../utils/helpers';
+import { lockBodyScroll } from '../utils/bodyScrollLock';
 import { ImageZoomLightbox } from './ImageZoomLightbox';
 
 interface ProductDetailModalProps {
@@ -55,8 +56,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   useEffect(() => {
     if (!product) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockBodyScroll();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !zoomOpen) {
@@ -66,7 +66,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [product, onClose, zoomOpen]);
@@ -103,17 +103,17 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         backdropFilter: 'blur(6px)',
         WebkitBackdropFilter: 'blur(6px)'
       }}
-      className="bg-slate-900/60 p-3 sm:p-5 animate-fade-in"
+      className="bg-slate-900/60 p-3 sm:p-5 animate-fade-in overscroll-none touch-none"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={product.name}
-        className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col"
+        className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col overscroll-none"
       >
         {/* Cabeçalho Fixo do Modal */}
-        <div className="px-5 sm:px-6 py-3.5 bg-[#004d61] text-white flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-[#004d61] text-white flex items-center justify-between gap-3 shrink-0 overscroll-none touch-none">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-xs font-bold uppercase tracking-wider text-white/90 truncate">
               {categoryObj?.label || product.category}
@@ -135,7 +135,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         </div>
 
         {/* Corpo contido dentro dos 90vh */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-4 sm:p-5 space-y-3.5">
           {/* Topo: Foto + Título + Pedido Mínimo */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
             {product.image && !brokenImage ? (
@@ -316,7 +316,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         </div>
 
         {/* Rodapé Fixo com Controles de Quantidade Mínima + CTA */}
-        <div className="px-5 sm:px-6 py-3.5 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 overscroll-none touch-none">
           <div className="flex items-center justify-between sm:justify-start border border-slate-300 rounded-xl bg-white px-2">
             <button
               type="button"

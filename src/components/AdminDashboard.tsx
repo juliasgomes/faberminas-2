@@ -1024,7 +1024,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       />
                     </div>
 
-                    <div className="max-h-56 overflow-y-auto sidebar-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1">
+                    <div className="max-h-56 overflow-y-auto overscroll-contain sidebar-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1">
                       {siteData.products
                         .filter((item) => {
                           if (editingProductId && item.id === editingProductId) return false;

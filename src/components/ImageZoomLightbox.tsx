@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ZoomIn, ZoomOut } from 'lucide-react';
+import { lockBodyScroll } from '../utils/bodyScrollLock';
 
 interface ImageZoomLightboxProps {
   src: string | null;
@@ -27,8 +28,7 @@ export const ImageZoomLightbox: React.FC<ImageZoomLightboxProps> = ({
   useEffect(() => {
     if (!src) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockBodyScroll();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -39,7 +39,7 @@ export const ImageZoomLightbox: React.FC<ImageZoomLightboxProps> = ({
     window.addEventListener('keydown', handleKeyDown, true);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [src, onClose]);
@@ -93,7 +93,7 @@ export const ImageZoomLightbox: React.FC<ImageZoomLightboxProps> = ({
         backdropFilter: 'blur(8px)',
         WebkitBackdropFilter: 'blur(8px)'
       }}
-      className="bg-slate-950/85 flex flex-col items-center justify-center p-3 sm:p-6 animate-fade-in"
+      className="bg-slate-950/85 flex flex-col items-center justify-center p-3 sm:p-6 animate-fade-in overscroll-none touch-none"
     >
       {/* Barra superior discreta */}
       <div

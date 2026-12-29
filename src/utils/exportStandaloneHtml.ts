@@ -258,8 +258,43 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
       }
       function digits(s) { return String(s || '').replace(/\\D/g, ''); }
 
+      let bodyLockActive = false;
+      let bodyLockScrollY = 0;
       function syncBodyLock() {
-        document.body.style.overflow = (drawerOpen || modalRoomId || detailProductId || zoomImage) ? 'hidden' : '';
+        var shouldLock = Boolean(drawerOpen || modalRoomId || detailProductId || zoomImage);
+        var html = document.documentElement;
+        var body = document.body;
+        if (shouldLock && !bodyLockActive) {
+          bodyLockActive = true;
+          bodyLockScrollY = window.scrollY || html.scrollTop || 0;
+          var sbw = Math.max(0, window.innerWidth - html.clientWidth);
+          html.style.overflow = 'hidden';
+          html.style.overscrollBehavior = 'none';
+          body.style.overflow = 'hidden';
+          body.style.overscrollBehavior = 'none';
+          body.style.position = 'fixed';
+          body.style.top = '-' + bodyLockScrollY + 'px';
+          body.style.left = '0';
+          body.style.right = '0';
+          body.style.width = '100%';
+          if (sbw > 0) body.style.paddingRight = sbw + 'px';
+        } else if (!shouldLock && bodyLockActive) {
+          bodyLockActive = false;
+          html.style.overflow = '';
+          html.style.overscrollBehavior = '';
+          body.style.overflow = '';
+          body.style.overscrollBehavior = '';
+          body.style.position = '';
+          body.style.top = '';
+          body.style.left = '';
+          body.style.right = '';
+          body.style.width = '';
+          body.style.paddingRight = '';
+          var prevSB = html.style.scrollBehavior;
+          html.style.scrollBehavior = 'auto';
+          window.scrollTo(0, bodyLockScrollY);
+          html.style.scrollBehavior = prevSB;
+        }
       }
 
       window.__openProductZoom = function (id) {
@@ -326,7 +361,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
       };
       function renderImageZoomLightbox() {
         if (!zoomImage) return '';
-        return '<div onclick="window.__closeImageZoom()" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:10050;backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center" class="bg-slate-950/85 p-3 sm:p-6">' +
+        return '<div onclick="window.__closeImageZoom()" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:10050;backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;overscroll-behavior:none;touch-action:none" class="bg-slate-950/85 p-3 sm:p-6">' +
           '<div onclick="event.stopPropagation()" class="w-full max-w-5xl flex items-center justify-between gap-3 mb-3 text-white">' +
             '<p class="text-sm sm:text-base font-semibold truncate">' + esc(zoomImage.alt) + '</p>' +
             '<div class="flex items-center gap-2 shrink-0">' +
@@ -673,7 +708,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         const total = quoteCart.reduce((a, b) => a + b.qty, 0);
         const availableDropSubs = SUBTYPE_FILTERS.filter(st => SITE_DATA.products.some(p => st.test(norm(p.name))));
         const catLinks = '<a href="javascript:void(0)" onclick="window.__setProductsMenu(false);goCatalog(\\'todos\\',\\'todos\\',\\'todos\\')" class="block px-4 py-2.5 text-sm font-bold text-[#004d61] hover:bg-[#eef5f7] border-b border-slate-100">' + esc(T_HDR.allProductsLabel || 'Todos os Produtos') + '</a>' +
-          '<div class="grid grid-cols-2 divide-x divide-slate-100 max-h-[65vh] overflow-y-auto sidebar-scroll">' +
+          '<div class="grid grid-cols-2 divide-x divide-slate-100 max-h-[65vh] overflow-y-auto overscroll-contain sidebar-scroll">' +
             '<div class="py-1.5">' + SITE_DATA.categories.map(c => '<a href="javascript:void(0)" onclick="window.__setProductsMenu(false);goCatalog(\\'' + esc(c.id) + '\\',\\'todos\\',\\'todos\\')" class="block px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#eef5f7] hover:text-[#004d61] truncate">' + esc(c.label) + '</a>').join('') + '</div>' +
             (availableDropSubs.length ? '<div class="py-1.5 bg-[#F8FAFC]/75"><span class="block px-4 pt-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Filtrar por tipo</span>' + availableDropSubs.map(st => '<a href="javascript:void(0)" onclick="window.__setProductsMenu(false);goCatalog(\\'todos\\',\\'todos\\',\\'todos\\');setSubType(\\'' + esc(st.id) + '\\')" class="block px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-[#eef5f7] hover:text-[#004d61] truncate">' + esc(st.label) + '</a>').join('') + '</div>' : '') +
           '</div>';
@@ -762,16 +797,16 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         const room = SITE_DATA.rooms.find(r => r.id === modalRoomId);
         if (!room) return '';
         const items = SITE_DATA.products.filter(p => Array.isArray(p.rooms) && p.rooms.includes(modalRoomId));
-        return '<div onclick="window.__openRoomModal(null)" style="position:fixed;inset:0;z-index:9990;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center" class="bg-slate-900/60 p-4">' +
-          '<div onclick="event.stopPropagation()" class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">' +
-            '<div class="px-6 py-5 bg-[#004d61] text-white flex justify-between items-start gap-4">' +
+        return '<div onclick="window.__openRoomModal(null)" style="position:fixed;inset:0;z-index:9990;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;overscroll-behavior:none;touch-action:none" class="bg-slate-900/60 p-4">' +
+          '<div onclick="event.stopPropagation()" class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col overscroll-none">' +
+            '<div style="overscroll-behavior:none;touch-action:none" class="px-6 py-5 bg-[#004d61] text-white flex justify-between items-start gap-4 shrink-0">' +
               '<div><h3 class="text-2xl font-extrabold">' + esc(room.label) + '</h3><p class="text-sm text-white/85 mt-1">' + esc(room.desc) + '</p></div>' +
               '<button type="button" onclick="window.__openRoomModal(null)" class="px-3 py-1 rounded bg-white/15 font-bold cursor-pointer">Fechar</button>' +
             '</div>' +
-            '<div class="p-6 overflow-y-auto bg-[#F8FAFC] ' + (items.length ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'text-center') + '">' +
+            '<div style="overscroll-behavior:contain;touch-action:pan-y" class="flex-1 min-h-0 p-6 overflow-y-auto bg-[#F8FAFC] ' + (items.length ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'text-center') + '">' +
               (items.length ? items.map(p => '<div onclick="openProductDetail(' + p.id + ')" class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between gap-3 cursor-pointer hover:border-[#004d61]/50 transition"><div>' + (p.sku ? '<span class="text-[11px] font-mono text-slate-400">' + esc(p.sku) + '</span>' : '') + '<h4 class="font-bold text-slate-900 text-sm">' + esc(p.name) + '</h4>' + (p.measures ? '<p class="text-xs text-[#004d61] font-medium mt-1">' + esc(p.measures) + '</p>' : '') + '</div><button type="button" onclick="event.stopPropagation();addToQuote(' + p.id + ')" class="w-full py-2 rounded-lg bg-[#004d61] text-white text-xs font-bold cursor-pointer">Adicionar à cotação</button></div>').join('') : '<p class="text-sm text-slate-600 py-6">Em breve novidades cadastradas para este ambiente — consulte nossa equipe pelo WhatsApp.</p>') +
             '</div>' +
-            (items.length ? '<div class="px-6 py-4 bg-white border-t flex justify-end"><button type="button" onclick="bulkAddRoom(\\'' + esc(room.id) + '\\')" class="px-6 py-3 rounded-xl bg-[#004d61] text-white font-bold text-sm cursor-pointer">Adicionar kit completo do ambiente (' + items.length + ')</button></div>' : '') +
+            (items.length ? '<div style="overscroll-behavior:none;touch-action:none" class="px-6 py-4 bg-white border-t flex justify-end shrink-0"><button type="button" onclick="bulkAddRoom(\\'' + esc(room.id) + '\\')" class="px-6 py-3 rounded-xl bg-[#004d61] text-white font-bold text-sm cursor-pointer">Adicionar kit completo do ambiente (' + items.length + ')</button></div>' : '') +
           '</div>' +
         '</div>';
       }
@@ -785,16 +820,16 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         const showSobre = detailTab === 'todos' || detailTab === 'sobre';
         const showFicha = detailTab === 'todos' || detailTab === 'ficha';
 
-        return '<div onclick="closeProductDetail()" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)" class="bg-slate-900/60 p-4">' +
-          '<div onclick="event.stopPropagation()" class="bg-white w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl shadow-2xl border border-slate-200 flex flex-col">' +
-            '<div class="shrink-0 bg-[#004d61] text-white px-5 py-3.5 flex items-center justify-between gap-4">' +
+        return '<div onclick="closeProductDetail()" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);overscroll-behavior:none;touch-action:none" class="bg-slate-900/60 p-4">' +
+          '<div onclick="event.stopPropagation()" class="bg-white w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl shadow-2xl border border-slate-200 flex flex-col overscroll-none">' +
+            '<div class="shrink-0 bg-[#004d61] text-white px-5 py-3.5 flex items-center justify-between gap-4 overscroll-none touch-none">' +
               '<div class="min-w-0 flex items-center gap-2">' +
                 (cat ? '<span class="text-xs font-bold uppercase tracking-wider text-white/90 truncate">' + esc(cat.label) + '</span>' : '') +
                 (p.sku ? '<span class="font-mono text-xs bg-white/15 px-2 py-0.5 rounded shrink-0">SKU: ' + esc(p.sku) + '</span>' : '') +
               '</div>' +
               '<button type="button" onclick="closeProductDetail()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer shrink-0">Fechar</button>' +
             '</div>' +
-            '<div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5">' +
+            '<div class="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-4 sm:p-5 space-y-3.5">' +
               '<div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">' +
                 (p.image
                   ? '<button type="button" onclick="window.__openProductZoom(' + p.id + ')" aria-label="Ampliar foto" class="sm:col-span-4 relative h-36 sm:h-40 bg-white rounded-xl border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center p-2 cursor-zoom-in overflow-hidden"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" onerror="this.style.display=\\'none\\'" class="max-h-full max-w-full object-contain" /><span aria-hidden="true" class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-[#004d61]/90 text-white shadow flex items-center justify-center">' + ZOOM_ICON_SVG + '</span></button>'
@@ -850,12 +885,12 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         const filtered = activeSubObj ? baseFiltered.filter(p => activeSubObj.test(norm(p.name))) : baseFiltered;
 
         const sidebar = '<aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 space-y-5 h-fit">' +
-          '<div><h3 class="font-bold text-sm text-slate-900 mb-2">Categorias</h3><div class="max-h-56 overflow-y-auto pr-1 sidebar-scroll space-y-1">' +
+          '<div><h3 class="font-bold text-sm text-slate-900 mb-2">Categorias</h3><div class="max-h-56 overflow-y-auto overscroll-contain pr-1 sidebar-scroll space-y-1">' +
             '<button type="button" onclick="goCatalog(\\'todos\\',\\'' + esc(activeRoom) + '\\',\\'' + esc(activeSeg) + '\\')" class="w-full text-left px-3 py-1.5 rounded-lg text-sm cursor-pointer ' + (activeCat === 'todos' ? 'bg-[#004d61] text-white font-semibold' : 'text-slate-700') + '">Todos</button>' +
             SITE_DATA.categories.map(c => '<button type="button" onclick="goCatalog(\\'' + esc(c.id) + '\\',\\'' + esc(activeRoom) + '\\',\\'' + esc(activeSeg) + '\\')" class="w-full text-left px-3 py-1.5 rounded-lg text-sm cursor-pointer ' + (activeCat === c.id ? 'bg-[#004d61] text-white font-semibold' : 'text-slate-700') + '">' + esc(c.label) + '</button>').join('') +
           '</div></div>' +
           (availableSubTypes.length > 0 ? '<div class="border-t border-slate-100 pt-4"><button type="button" onclick="window.__toggleSubTypes()" class="w-full flex items-center justify-between font-bold text-sm text-slate-900 cursor-pointer"><span>Tipos de Produto</span><span>' + (subTypesOpen ? '▾' : '▸') + '</span></button>' +
-            (subTypesOpen ? '<div class="mt-2 max-h-56 overflow-y-auto pr-1 sidebar-scroll space-y-1"><button type="button" onclick="setSubType(\\'todos\\')" class="w-full text-left px-3 py-1.5 rounded-lg text-sm cursor-pointer ' + (activeSubType === 'todos' ? 'bg-[#004d61] text-white font-semibold' : 'text-slate-700') + '">Todos</button>' +
+            (subTypesOpen ? '<div class="mt-2 max-h-56 overflow-y-auto overscroll-contain pr-1 sidebar-scroll space-y-1"><button type="button" onclick="setSubType(\\'todos\\')" class="w-full text-left px-3 py-1.5 rounded-lg text-sm cursor-pointer ' + (activeSubType === 'todos' ? 'bg-[#004d61] text-white font-semibold' : 'text-slate-700') + '">Todos</button>' +
               availableSubTypes.map(st => '<button type="button" onclick="setSubType(\\'' + esc(st.id) + '\\')" class="w-full text-left px-3 py-1.5 rounded-lg text-sm cursor-pointer ' + (activeSubType === st.id ? 'bg-[#004d61] text-white font-semibold' : 'text-slate-700') + '">' + esc(st.label) + '</button>').join('') +
             '</div>' : '') +
           '</div>' : '') +
@@ -1000,17 +1035,17 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
 
       function renderDrawer() {
         if (!drawerOpen) return '';
-        return '<div onclick="window.__toggleDrawer(false)" style="backdrop-filter:blur(8px);z-index:9995" class="fixed inset-0 bg-slate-900/50"></div>' +
-          '<aside style="z-index:9996" class="fixed top-0 right-0 h-full w-full sm:max-w-md bg-white shadow-2xl flex flex-col">' +
-            '<div class="px-6 py-4 bg-[#004d61] text-white flex justify-between items-center"><h2 class="font-bold text-lg">' + esc(T_DRW.title || 'Cesta de Cotação') + '</h2><button type="button" onclick="window.__toggleDrawer(false)" class="px-3 py-1 rounded bg-white/15 cursor-pointer">Fechar</button></div>' +
-            '<div class="px-5 py-3 bg-[#eef5f7] text-xs font-semibold text-[#004d61]">' + esc(T_DRW.trustBanner || 'Atendemos CPF e CNPJ.') + '</div>' +
-            '<div class="flex-1 overflow-y-auto p-5 space-y-3">' +
+        return '<div onclick="window.__toggleDrawer(false)" style="backdrop-filter:blur(8px);z-index:9995;overscroll-behavior:none;touch-action:none" class="fixed inset-0 bg-slate-900/50"></div>' +
+          '<aside style="z-index:9996;overscroll-behavior:none" class="fixed top-0 right-0 h-full w-full sm:max-w-md bg-white shadow-2xl flex flex-col">' +
+            '<div style="overscroll-behavior:none;touch-action:none" class="px-6 py-4 bg-[#004d61] text-white flex justify-between items-center shrink-0"><h2 class="font-bold text-lg">' + esc(T_DRW.title || 'Cesta de Cotação') + '</h2><button type="button" onclick="window.__toggleDrawer(false)" class="px-3 py-1 rounded bg-white/15 cursor-pointer">Fechar</button></div>' +
+            '<div style="overscroll-behavior:none;touch-action:none" class="px-5 py-3 bg-[#eef5f7] text-xs font-semibold text-[#004d61] shrink-0">' + esc(T_DRW.trustBanner || 'Atendemos CPF e CNPJ.') + '</div>' +
+            '<div style="overscroll-behavior:contain;touch-action:pan-y" class="flex-1 min-h-0 overflow-y-auto p-5 space-y-3">' +
               (quoteCart.length === 0 ? '<p class="text-center text-slate-500 py-10">' + esc(T_DRW.emptyTitle || 'Sua cesta está vazia.') + '</p>' : quoteCart.map(i => {
                 const minQ = Math.max(1, Number(i.qtdMinima) || 1);
                 return '<div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><p class="font-semibold text-sm text-slate-900">' + esc(i.name) + '</p><p class="text-xs text-slate-500 truncate">' + esc(i.spec) + '</p>' + (minQ > 1 ? '<span class="text-[11px] font-semibold text-[#004d61]">Qtd. mínima: ' + minQ + ' un.</span>' : '') + '</div><div class="flex items-center gap-1.5"><button type="button" onclick="changeQty(' + i.id + ',-1)" ' + (i.qty <= minQ ? 'disabled' : '') + ' class="w-9 h-9 border rounded-lg font-bold disabled:opacity-40 cursor-pointer">-</button><span class="font-bold w-6 text-center">' + i.qty + '</span><button type="button" onclick="changeQty(' + i.id + ',1)" class="w-9 h-9 border rounded-lg font-bold cursor-pointer">+</button><button type="button" onclick="removeFromQuote(' + i.id + ')" class="px-2 py-1 text-xs text-red-500 font-bold cursor-pointer">×</button></div></div>';
               }).join('')) +
             '</div>' +
-            (quoteCart.length ? '<div class="p-5 border-t bg-slate-50"><button type="button" onclick="sendWhatsQuote()" class="w-full py-3.5 rounded-xl bg-[#004d61] text-white font-bold cursor-pointer">' + esc(T_DRW.whatsappButtonLabel || 'Enviar Cotação no WhatsApp') + '</button></div>' : '') +
+            (quoteCart.length ? '<div style="overscroll-behavior:none;touch-action:none" class="p-5 border-t bg-slate-50 shrink-0"><button type="button" onclick="sendWhatsQuote()" class="w-full py-3.5 rounded-xl bg-[#004d61] text-white font-bold cursor-pointer">' + esc(T_DRW.whatsappButtonLabel || 'Enviar Cotação no WhatsApp') + '</button></div>' : '') +
           '</aside>';
       }
 
@@ -1115,7 +1150,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
             '<div><p class="text-sm font-bold leading-tight">' + esc(T_BOT.title || 'Assistente FaberMinas') + '</p><p class="text-[11px] text-white/80">' + esc(T_BOT.subtitle || 'Atendimento rápido online') + '</p></div>' +
             '<button type="button" onclick="window.__toggleChat()" aria-label="Fechar assistente" class="w-8 h-8 rounded-lg hover:bg-white/15 font-bold cursor-pointer">×</button>' +
           '</div>' +
-          '<div id="fm-chat-body" class="flex-1 min-h-0 p-4 space-y-2.5 bg-[#F8FAFC] overflow-y-auto">' +
+          '<div id="fm-chat-body" style="overscroll-behavior:contain;touch-action:pan-y" class="flex-1 min-h-0 p-4 space-y-2.5 bg-[#F8FAFC] overflow-y-auto">' +
             chatMsgs.map(m => '<div class="flex flex-col ' + (m.sender === 'user' ? 'items-end' : 'items-start') + '">' +
               '<div class="max-w-[88%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed whitespace-pre-line ' + (m.sender === 'user' ? 'bg-[#004d61] text-white' : 'bg-white text-slate-700 border border-slate-200') + '">' + esc(m.text) + '</div>' +
               (m.prods && m.prods.length ? '<div class="mt-1 flex flex-col gap-1 w-full max-w-[88%]">' + m.prods.map(p => '<button type="button" onclick="window.__toggleChat();openProductDetail(' + p.id + ')" class="text-left px-3 py-1 rounded-xl bg-white hover:bg-[#eef5f7] border border-[#004d61]/25 text-xs font-semibold text-[#004d61] cursor-pointer truncate">Ver: ' + esc(p.name) + (p.sku ? ' (' + esc(p.sku) + ')' : '') + '</button>').join('') + '</div>' : '') +

@@ -19,6 +19,7 @@ import { BannerSlot, Category, Product, RoomZone, Segment, SiteTexts } from '../
 import { DEFAULT_SITE_TEXTS } from '../data/defaultSiteData';
 import { PRODUCT_SUBTYPE_FILTERS } from '../data/realCatalog';
 import { onlyDigits, renderLucideIcon } from '../utils/helpers';
+import { lockBodyScroll } from '../utils/bodyScrollLock';
 import { ProductDetailModal } from './ProductDetailModal';
 
 interface CatalogViewProps {
@@ -130,6 +131,11 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       setInternalSubType('todos');
     }
   }, [activeCategory, activeRoom, activeSegment, controlledSubType]);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    return lockBodyScroll();
+  }, [mobileFiltersOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -285,7 +291,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         </button>
 
         {openGroups.categories && (
-          <div className="mt-2.5 space-y-1 max-h-56 overflow-y-auto pr-1 sidebar-scroll">
+          <div className="mt-2.5 space-y-1 max-h-56 overflow-y-auto overscroll-contain pr-1 sidebar-scroll">
             <button
               type="button"
               onClick={() => {
@@ -345,7 +351,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           </button>
 
           {openGroups.subTypes && (
-            <div className="mt-2.5 space-y-1 max-h-56 overflow-y-auto pr-1 sidebar-scroll">
+            <div className="mt-2.5 space-y-1 max-h-56 overflow-y-auto overscroll-contain pr-1 sidebar-scroll">
               <button
                 type="button"
                 onClick={() => {
@@ -880,13 +886,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         <div
           onClick={() => setMobileFiltersOpen(false)}
           style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
-          className="fixed inset-0 z-[9990] bg-slate-900/50 lg:hidden flex justify-start animate-fade-in"
+          className="fixed inset-0 z-[9990] bg-slate-900/50 lg:hidden flex justify-start animate-fade-in overscroll-none touch-none"
         >
           <aside
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs h-full bg-white shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-xs h-full bg-white shadow-2xl flex flex-col overflow-hidden overscroll-none"
           >
-            <div className="px-5 py-4 bg-[#004d61] text-white flex items-center justify-between">
+            <div className="px-5 py-4 bg-[#004d61] text-white flex items-center justify-between overscroll-none touch-none">
               <span className="font-bold text-base">Filtrar Catálogo</span>
               <button
                 type="button"
@@ -897,7 +903,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-5">{sidebarContent}</div>
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-5">
+              {sidebarContent}
+            </div>
           </aside>
         </div>
       )}

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { QuoteItem, SiteTexts } from '../types';
 import { DEFAULT_SITE_TEXTS } from '../data/defaultSiteData';
+import { lockBodyScroll } from '../utils/bodyScrollLock';
 
 interface QuoteDrawerProps {
   open: boolean;
@@ -38,14 +39,13 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
 }) => {
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockBodyScroll();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open, onClose]);
@@ -56,18 +56,18 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
         <div
           onClick={onClose}
           style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
-          className="fixed inset-0 z-[9995] bg-slate-900/50 transition-opacity animate-fade-in"
+          className="fixed inset-0 z-[9995] bg-slate-900/50 transition-opacity animate-fade-in overscroll-none touch-none"
         />
       )}
 
       <aside
         aria-label="Cesta de Cotação"
-        className={`fixed top-0 right-0 z-[9998] h-full w-full sm:max-w-md bg-white shadow-2xl border-l border-slate-200 transform transition-transform duration-300 flex flex-col ${
+        className={`fixed top-0 right-0 z-[9998] h-full w-full sm:max-w-md bg-white shadow-2xl border-l border-slate-200 transform transition-transform duration-300 flex flex-col overscroll-none ${
           open ? 'translate-x-0' : 'translate-x-full pointer-events-none'
         }`}
       >
         {/* Cabeçalho da Gaveta */}
-        <div className="px-5 sm:px-6 py-4 sm:py-5 bg-[#004d61] text-white flex items-center justify-between shrink-0">
+        <div className="px-5 sm:px-6 py-4 sm:py-5 bg-[#004d61] text-white flex items-center justify-between shrink-0 overscroll-none touch-none">
           <div className="flex items-center gap-2.5">
             <ClipboardList className="w-5 h-5" />
             <h2 className="font-bold text-lg">{texts.title}</h2>
@@ -83,7 +83,7 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
         </div>
 
         {/* Faixa de Confiança B2B (CNPJ) & B2C (CPF) */}
-        <div className="px-5 py-3 bg-[#eef5f7] border-b border-[#004d61]/15 flex items-start gap-2.5 shrink-0">
+        <div className="px-5 py-3 bg-[#eef5f7] border-b border-[#004d61]/15 flex items-start gap-2.5 shrink-0 overscroll-none touch-none">
           <ShieldCheck className="w-4 h-4 text-[#004d61] shrink-0 mt-0.5" />
           <p className="text-xs font-semibold text-[#004d61] leading-snug">
             {texts.trustBanner}
@@ -91,7 +91,7 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
         </div>
 
         {/* Lista de Itens */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-3">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-5 sm:p-6 space-y-3">
           {quoteCart.length === 0 ? (
             <div className="text-center py-12 px-4">
               <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
@@ -171,7 +171,7 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
 
         {/* Rodapé de Ações */}
         {quoteCart.length > 0 && (
-          <div className="p-5 sm:p-6 border-t border-slate-200 bg-slate-50 space-y-2.5 shrink-0">
+          <div className="p-5 sm:p-6 border-t border-slate-200 bg-slate-50 space-y-2.5 shrink-0 overscroll-none touch-none">
             <button
               type="button"
               onClick={onSendWhatsApp}

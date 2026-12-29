@@ -419,7 +419,7 @@ export const FloatingAssistants: React.FC<FloatingAssistantsProps> = ({
           </div>
 
           {/* Corpo das mensagens */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-[#F8FAFC]">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-4 space-y-3 bg-[#F8FAFC]">
             {messages.map((msg) => (
               <div
                 key={msg.id}
