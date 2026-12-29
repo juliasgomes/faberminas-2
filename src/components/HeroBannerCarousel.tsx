@@ -212,9 +212,42 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
           ) : (
             <>
               <div className="absolute inset-0 hero-glow-overlay pointer-events-none" />
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 600 400"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute -top-1 -right-1 w-[42%] max-w-[520px] h-[95%] opacity-25"
+              >
+                <path
+                  d="M600,0 L600,320 C460,295 340,210 250,115 C205,68 165,30 120,0 Z"
+                  fill="url(#fm-hero-corner-a)"
+                />
+                <path
+                  d="M600,0 L600,190 C505,165 420,115 350,45 C330,25 314,10 302,0 Z"
+                  fill="none"
+                  stroke="#00d2ff"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.25"
+                />
+                <defs>
+                  <linearGradient id="fm-hero-corner-a" x1="1" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#00d2ff" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#004d61" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 420 260"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute -bottom-1 -left-1 w-[34%] max-w-[380px] h-[68%] opacity-30"
+              >
+                <path d="M0,260 L0,40 L260,260 Z" fill="#002b36" fillOpacity="0.55" />
+                <line x1="0" y1="88" x2="205" y2="260" stroke="#00d2ff" strokeOpacity="0.35" strokeWidth="1" />
+              </svg>
+              <div className="hairline-cyan-top absolute inset-x-0 bottom-0 h-px pointer-events-none" />
               <div className="relative max-w-7xl mx-auto w-full px-10 sm:px-16 py-8 sm:py-10 lg:py-12">
                 <div className="max-w-3xl mx-auto text-center">
-                  <div className="w-14 h-1.5 rounded-full bg-white mx-auto mb-4 sm:mb-6" />
                   {idx === 0 ? (
                     <h1 className="text-2xl sm:text-3xl lg:text-[3rem] font-extrabold text-white tracking-tight leading-[1.13] mb-3 sm:mb-4 text-balance">
                       {slide.title}
@@ -256,7 +289,7 @@ export const HeroBannerCarousel: React.FC<HeroBannerCarouselProps> = ({
             ? 'relative block w-full overflow-hidden'
             : hasImage
               ? `relative w-full ${frameRatioClass} flex items-center bg-[#003a49] overflow-hidden`
-              : `relative w-full ${frameRatioClass} bg-arch-grid-dark flex items-center overflow-hidden`;
+              : `relative w-full ${frameRatioClass} bg-brand-depth flex items-center overflow-hidden`;
 
           return (
             <div

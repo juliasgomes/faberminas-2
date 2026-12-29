@@ -38,21 +38,38 @@ html, body {
   border-color: #004d61 !important;
 }
 
-/* Malha arquitetônica sutil para seções #004d61 e seções claras */
-.bg-arch-grid-dark {
+/* Profundidade arquitetônica limpa (sem malhas ou grades) para seções #004d61 e superfícies claras */
+.bg-brand-depth {
   background-color: #004d61;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 36px 36px;
+    radial-gradient(ellipse 68% 62% at 100% 0%, rgba(0, 210, 255, 0.14) 0%, rgba(0, 77, 97, 0) 62%),
+    radial-gradient(ellipse 58% 54% at 0% 100%, rgba(0, 43, 54, 0.72) 0%, rgba(0, 77, 97, 0) 68%),
+    linear-gradient(140deg, #003a49 0%, #004d61 52%, #003644 100%);
 }
 
-.bg-arch-grid-light {
+.bg-surface-depth {
   background-color: #F8FAFC;
   background-image:
-    linear-gradient(to right, rgba(0, 77, 97, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 77, 97, 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
+    radial-gradient(ellipse 55% 48% at 100% 0%, rgba(0, 77, 97, 0.055) 0%, rgba(248, 250, 252, 0) 68%),
+    radial-gradient(ellipse 50% 45% at 0% 100%, rgba(0, 210, 255, 0.045) 0%, rgba(248, 250, 252, 0) 65%);
+}
+
+.hairline-cyan-top {
+  background-image: linear-gradient(
+    90deg,
+    rgba(0, 210, 255, 0) 0%,
+    rgba(0, 210, 255, 0.42) 50%,
+    rgba(0, 210, 255, 0) 100%
+  );
+}
+
+.hairline-cyan-soft {
+  background-image: linear-gradient(
+    90deg,
+    rgba(0, 77, 97, 0) 0%,
+    rgba(0, 210, 255, 0.35) 50%,
+    rgba(0, 77, 97, 0) 100%
+  );
 }
 
 /* Transição suave entre views (#/inicio <-> #/produtos) e filtros */
@@ -405,7 +422,9 @@ html, body {
 
 /* Efeito de iluminação radial na hero */
 .hero-glow-overlay {
-  background: radial-gradient(circle at 50% 38%, rgba(0, 77, 97, 0.65) 0%, rgba(0, 44, 56, 0.9) 65%, rgba(0, 32, 41, 0.97) 100%);
+  background:
+    radial-gradient(ellipse 64% 58% at 88% 12%, rgba(0, 210, 255, 0.16) 0%, rgba(0, 77, 97, 0) 60%),
+    radial-gradient(circle at 48% 42%, rgba(0, 77, 97, 0.42) 0%, rgba(0, 44, 56, 0.78) 68%, rgba(0, 32, 41, 0.94) 100%);
 }
 
 /* Respeito a prefers-reduced-motion */

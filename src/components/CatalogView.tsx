@@ -33,10 +33,12 @@ interface CatalogViewProps {
   activeCategory: string;
   activeRoom: string;
   activeSegment: string;
+  activeSubType?: string;
   searchQuery: string;
   onChangeCategory: (catId: string) => void;
   onChangeRoom: (roomId: string) => void;
   onChangeSegment: (segId: string) => void;
+  onChangeSubType?: (subId: string) => void;
   onChangeSearch?: (value: string) => void;
   onResetAllFilters: () => void;
   onBackHome: () => void;
@@ -62,10 +64,12 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   activeCategory,
   activeRoom,
   activeSegment,
+  activeSubType: controlledSubType,
   searchQuery,
   onChangeCategory,
   onChangeRoom,
   onChangeSegment,
+  onChangeSubType,
   onChangeSearch,
   onResetAllFilters,
   onBackHome,
@@ -75,7 +79,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   onSelectProduct
 }) => {
   const [sortOrder, setSortOrder] = useState<SortOrder>('relevance');
-  const [activeSubType, setActiveSubType] = useState<string>('todos');
+  const [internalSubType, setInternalSubType] = useState<string>(controlledSubType || 'todos');
+  const activeSubType = controlledSubType !== undefined ? controlledSubType : internalSubType;
+  const setActiveSubType = (next: string | ((prev: string) => string)) => {
+    const resolved = typeof next === 'function' ? next(activeSubType) : next;
+    setInternalSubType(resolved);
+    if (onChangeSubType) onChangeSubType(resolved);
+  };
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -107,8 +117,19 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   }, [activeCategory, activeRoom, activeSegment, activeSubType, searchQuery, sortOrder]);
 
   useEffect(() => {
-    setActiveSubType('todos');
-  }, [activeCategory, activeRoom, activeSegment]);
+    if (controlledSubType !== undefined) {
+      setInternalSubType(controlledSubType);
+      if (controlledSubType !== 'todos') {
+        setOpenGroups((prev) => (prev.subTypes ? prev : { ...prev, subTypes: true }));
+      }
+    }
+  }, [controlledSubType]);
+
+  useEffect(() => {
+    if (controlledSubType === undefined) {
+      setInternalSubType('todos');
+    }
+  }, [activeCategory, activeRoom, activeSegment, controlledSubType]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

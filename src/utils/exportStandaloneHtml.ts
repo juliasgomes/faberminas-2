@@ -165,15 +165,19 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
   <style>
     :root { color-scheme: light only; }
     html, body { color-scheme: light only; forced-color-adjust: none; font-family: 'Inter', system-ui, sans-serif; background: #fff; color: #1e293b; overflow-x: clip; }
-    .bg-arch-grid-dark {
+    .bg-brand-depth {
       background-color: #004d61;
-      background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
-      background-size: 36px 36px;
+      background-image: radial-gradient(ellipse 68% 62% at 100% 0%, rgba(0,210,255,0.14) 0%, rgba(0,77,97,0) 62%), radial-gradient(ellipse 58% 54% at 0% 100%, rgba(0,43,54,0.72) 0%, rgba(0,77,97,0) 68%), linear-gradient(140deg, #003a49 0%, #004d61 52%, #003644 100%);
     }
-    .bg-arch-grid-light {
+    .bg-surface-depth {
       background-color: #F8FAFC;
-      background-image: linear-gradient(to right, rgba(0,77,97,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,77,97,0.045) 1px, transparent 1px);
-      background-size: 36px 36px;
+      background-image: radial-gradient(ellipse 55% 48% at 100% 0%, rgba(0,77,97,0.055) 0%, rgba(248,250,252,0) 68%), radial-gradient(ellipse 50% 45% at 0% 100%, rgba(0,210,255,0.045) 0%, rgba(248,250,252,0) 65%);
+    }
+    .hairline-cyan-top {
+      background-image: linear-gradient(90deg, rgba(0,210,255,0) 0%, rgba(0,210,255,0.42) 50%, rgba(0,210,255,0) 100%);
+    }
+    .hairline-cyan-soft {
+      background-image: linear-gradient(90deg, rgba(0,77,97,0) 0%, rgba(0,210,255,0.35) 50%, rgba(0,77,97,0) 100%);
     }
     .nav-dropdown-panel { display: none; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
     .nav-dropdown-group.is-open .nav-dropdown-panel { display: block; opacity: 1; transform: translateY(0); pointer-events: auto; }
@@ -653,8 +657,12 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
 
       function renderHeader() {
         const total = quoteCart.reduce((a, b) => a + b.qty, 0);
+        const availableDropSubs = SUBTYPE_FILTERS.filter(st => SITE_DATA.products.some(p => st.test(norm(p.name))));
         const catLinks = '<a href="javascript:void(0)" onclick="window.__setProductsMenu(false);goCatalog(\\'todos\\',\\'todos\\',\\'todos\\')" class="block px-4 py-2.5 text-sm font-bold text-[#004d61] hover:bg-[#eef5f7] border-b border-slate-100">' + esc(T_HDR.allProductsLabel || 'Todos os Produtos') + '</a>' +
-          SITE_DATA.categories.map(c => '<a href="javascript:void(0)" onclick="window.__setProductsMenu(false);goCatalog(\\'' + esc(c.id) + '\\',\\'todos\\',\\'todos\\')" class="block px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#eef5f7] hover:text-[#004d61]">' + esc(c.label) + '</a>').join('');
+          '<div class="grid grid-cols-2 divide-x divide-slate-100 max-h-[65vh] overflow-y-auto sidebar-scroll">' +
+            '<div class="py-1.5">' + SITE_DATA.categories.map(c => '<a href="javascript:void(0)" onclick="window.__setProductsMenu(false);goCatalog(\\'' + esc(c.id) + '\\',\\'todos\\',\\'todos\\')" class="block px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#eef5f7] hover:text-[#004d61] truncate">' + esc(c.label) + '</a>').join('') + '</div>' +
+            (availableDropSubs.length ? '<div class="py-1.5 bg-[#F8FAFC]/75"><span class="block px-4 pt-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Filtrar por tipo</span>' + availableDropSubs.map(st => '<a href="javascript:void(0)" onclick="window.__setProductsMenu(false);goCatalog(\\'todos\\',\\'todos\\',\\'todos\\');setSubType(\\'' + esc(st.id) + '\\')" class="block px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-[#eef5f7] hover:text-[#004d61] truncate">' + esc(st.label) + '</a>').join('') + '</div>' : '') +
+          '</div>';
 
         return '<header class="sticky top-0 z-40 bg-[#004d61] text-white shadow-md">' +
           '<div class="w-full px-4 sm:px-6 lg:px-10 py-3 flex items-center justify-between gap-4">' +
@@ -668,7 +676,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
           '<div class="hidden md:block bg-[#003a49] border-t border-white/10">' +
             '<nav class="w-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4 h-11 text-sm font-medium">' +
               '<a href="javascript:void(0)" onclick="goHomeSection()" class="text-white/90 hover:text-white whitespace-nowrap">' + esc(T_HDR.navHome || 'Início') + '</a>' +
-              '<div id="nav-products-group" onmouseenter="window.__setProductsMenu(true)" onmouseleave="window.__setProductsMenu(false)" class="relative nav-dropdown-group"><button type="button" onclick="window.__setProductsMenu(false);goCatalog(\\'todos\\',\\'todos\\',\\'todos\\')" class="inline-flex items-center gap-1 text-white/90 hover:text-white cursor-pointer whitespace-nowrap"><span>' + esc(T_HDR.navProducts || 'Produtos') + '</span><span class="nav-chevron inline-block transition-transform duration-200">▾</span></button><div class="nav-dropdown-panel absolute left-0 top-full pt-1 w-64 z-50"><div class="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden py-1.5 max-h-[65vh] overflow-y-auto sidebar-scroll">' + catLinks + '</div></div></div>' +
+              '<div id="nav-products-group" onmouseenter="window.__setProductsMenu(true)" onmouseleave="window.__setProductsMenu(false)" class="relative nav-dropdown-group"><button type="button" onclick="window.__setProductsMenu(false);goCatalog(\\'todos\\',\\'todos\\',\\'todos\\')" class="inline-flex items-center gap-1 text-white/90 hover:text-white cursor-pointer whitespace-nowrap"><span>' + esc(T_HDR.navProducts || 'Produtos') + '</span><span class="nav-chevron inline-block transition-transform duration-200">▾</span></button><div class="nav-dropdown-panel absolute left-0 top-full pt-1 w-[27rem] max-w-[90vw] z-50"><div class="bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden">' + catLinks + '</div></div></div>' +
               '<a href="javascript:void(0)" onclick="goHomeSection(\\'populares\\')" class="text-white/90 hover:text-white whitespace-nowrap">' + esc(T_HDR.navPopular || 'Mais Populares') + '</a>' +
               '<a href="javascript:void(0)" onclick="goHomeSection(\\'sobre\\')" class="text-white/90 hover:text-white whitespace-nowrap">' + esc(T_HDR.navAbout || 'Sobre Nós') + '</a>' +
               '<a href="javascript:void(0)" onclick="goHomeSection(\\'localizacao\\')" class="text-white/90 hover:text-white whitespace-nowrap">' + esc(T_HDR.navLocation || 'Localização') + '</a>' +
@@ -727,7 +735,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
           : '';
         const frameClass = isPureImage
           ? 'relative block w-full overflow-hidden'
-          : 'relative w-full ' + ratioCls + ' flex items-center overflow-hidden ' + (hasImage ? 'bg-[#003a49]' : 'bg-arch-grid-dark');
+          : 'relative w-full ' + ratioCls + ' flex items-center overflow-hidden ' + (hasImage ? 'bg-[#003a49]' : 'bg-brand-depth');
         if (makeWhole) {
           return '<section class="relative w-full max-w-[1920px] mx-auto bg-[#003a49] text-white overflow-hidden"><a href="' + esc(s.ctaLink) + '" onclick="event.preventDefault();handleTargetLink(\\'' + esc(s.ctaLink) + '\\')" class="' + frameClass + ' cursor-pointer">' + imgHtml + overlayHtml + '</a>' + navBtns + '</section>';
         }
@@ -764,47 +772,50 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         const showFicha = detailTab === 'todos' || detailTab === 'ficha';
 
         return '<div onclick="closeProductDetail()" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)" class="bg-slate-900/60 p-4">' +
-          '<div onclick="event.stopPropagation()" class="bg-white w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl border border-slate-200 flex flex-col">' +
-            '<div class="sticky top-0 z-10 bg-[#004d61] text-white px-6 py-4 flex items-start justify-between gap-4">' +
-              '<div class="min-w-0">' +
-                (cat ? '<span class="text-xs font-semibold text-white/80 block mb-0.5">' + esc(cat.label) + '</span>' : '') +
-                '<h3 class="text-lg sm:text-xl font-extrabold leading-snug">' + esc(p.name) + '</h3>' +
+          '<div onclick="event.stopPropagation()" class="bg-white w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl shadow-2xl border border-slate-200 flex flex-col">' +
+            '<div class="shrink-0 bg-[#004d61] text-white px-5 py-3.5 flex items-center justify-between gap-4">' +
+              '<div class="min-w-0 flex items-center gap-2">' +
+                (cat ? '<span class="text-xs font-bold uppercase tracking-wider text-white/90 truncate">' + esc(cat.label) + '</span>' : '') +
+                (p.sku ? '<span class="font-mono text-xs bg-white/15 px-2 py-0.5 rounded shrink-0">SKU: ' + esc(p.sku) + '</span>' : '') +
               '</div>' +
               '<button type="button" onclick="closeProductDetail()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer shrink-0">Fechar</button>' +
             '</div>' +
-            '<div class="p-6 space-y-5">' +
-              '<div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">' +
+            '<div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5">' +
+              '<div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">' +
                 (p.image
-                  ? '<button type="button" onclick="window.__openProductZoom(' + p.id + ')" aria-label="Ampliar foto" class="sm:col-span-5 relative h-52 bg-white rounded-xl border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center p-4 cursor-zoom-in overflow-hidden"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" onerror="this.style.display=\\'none\\'" class="max-h-full max-w-full object-contain" /><span aria-hidden="true" class="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-[#004d61]/90 text-white shadow flex items-center justify-center">' + ZOOM_ICON_SVG + '</span></button>'
-                  : '<div class="sm:col-span-5 h-52 bg-[#F8FAFC] rounded-xl border border-slate-200 flex items-center justify-center p-4"><span class="text-xs font-bold text-[#004d61]/40">FABERMINAS</span></div>') +
-                '<div class="sm:col-span-7 space-y-3">' +
-                  (p.sku ? '<div><span class="text-[11px] font-bold uppercase text-slate-400">Código (SKU)</span><p class="font-mono font-bold text-sm text-[#004d61]">' + esc(p.sku) + '</p></div>' : '') +
-                  (p.measures ? '<div><span class="text-[11px] font-bold uppercase text-slate-400">Medidas</span><p class="text-sm font-semibold text-slate-800">' + esc(p.measures) + '</p></div>' : '') +
-                  (minQty > 1 ? '<div class="p-2.5 rounded-lg bg-[#eef5f7] border border-[#004d61]/20 text-xs font-semibold text-[#004d61]">Quantidade mínima para cotação: ' + minQty + ' unidades</div>' : '') +
+                  ? '<button type="button" onclick="window.__openProductZoom(' + p.id + ')" aria-label="Ampliar foto" class="sm:col-span-4 relative h-36 sm:h-40 bg-white rounded-xl border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center p-2 cursor-zoom-in overflow-hidden"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" onerror="this.style.display=\\'none\\'" class="max-h-full max-w-full object-contain" /><span aria-hidden="true" class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-[#004d61]/90 text-white shadow flex items-center justify-center">' + ZOOM_ICON_SVG + '</span></button>'
+                  : '<div class="sm:col-span-4 h-36 sm:h-40 bg-[#F8FAFC] rounded-xl border border-slate-200 flex items-center justify-center p-4"><span class="text-xs font-bold text-[#004d61]/40">FABERMINAS</span></div>') +
+                '<div class="sm:col-span-8 space-y-2.5">' +
+                  '<h3 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">' + esc(p.name) + '</h3>' +
+                  '<div class="flex flex-wrap gap-2 text-xs">' +
+                    '<div class="px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-slate-200"><span class="font-semibold text-slate-500 mr-1.5">SKU:</span><span class="font-mono font-bold text-[#004d61]">' + esc(p.sku || 'Sob consulta') + '</span></div>' +
+                    '<div class="px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-slate-200"><span class="font-semibold text-slate-500 mr-1.5">Medidas:</span><span class="font-semibold text-slate-800">' + esc(p.measures || 'Padrão comercial') + '</span></div>' +
+                  '</div>' +
+                  '<div class="px-3 py-1.5 rounded-lg bg-[#eef5f7] border border-[#004d61]/20 text-xs font-semibold text-[#004d61]">Quantidade mínima: ' + minQty + (minQty === 1 ? ' unidade' : ' unidades') + '</div>' +
                 '</div>' +
               '</div>' +
-              '<div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">' +
-                '<button type="button" onclick="setDetailTab(\\'todos\\')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ' + (detailTab === 'todos' ? 'bg-[#004d61] text-white' : 'bg-slate-100 text-slate-700') + '">Visão Completa</button>' +
-                '<button type="button" onclick="setDetailTab(\\'sobre\\')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ' + (detailTab === 'sobre' ? 'bg-[#004d61] text-white' : 'bg-slate-100 text-slate-700') + '">Sobre & Descrição</button>' +
-                '<button type="button" onclick="setDetailTab(\\'ficha\\')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ' + (detailTab === 'ficha' ? 'bg-[#004d61] text-white' : 'bg-slate-100 text-slate-700') + '">Código, Medidas & Especificações</button>' +
+              '<div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">' +
+                '<button type="button" onclick="setDetailTab(\\'todos\\')" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ' + (detailTab === 'todos' ? 'bg-[#004d61] text-white' : 'bg-slate-100 text-slate-700') + '">Ficha Completa</button>' +
+                '<button type="button" onclick="setDetailTab(\\'sobre\\')" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ' + (detailTab === 'sobre' ? 'bg-[#004d61] text-white' : 'bg-slate-100 text-slate-700') + '">Sobre & Descrição</button>' +
+                '<button type="button" onclick="setDetailTab(\\'ficha\\')" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ' + (detailTab === 'ficha' ? 'bg-[#004d61] text-white' : 'bg-slate-100 text-slate-700') + '">Medidas & Especificações</button>' +
               '</div>' +
-              (showSobre ? '<div class="space-y-3 bg-[#F8FAFC] p-4 rounded-xl border border-slate-200">' +
-                '<div><h4 class="text-xs font-bold uppercase text-[#004d61] mb-1">Sobre o produto</h4><p class="text-sm text-slate-700 leading-relaxed">' + esc(p.about || p.name) + '</p></div>' +
-                '<div><h4 class="text-xs font-bold uppercase text-[#004d61] mb-1">Descrição</h4><p class="text-sm text-slate-600 leading-relaxed">' + esc((p.description && p.description !== p.about) ? p.description : ('Aplicação e especificações: ' + (p.spec || p.name) + (p.measures ? ' · Medidas: ' + p.measures : ''))) + '</p></div>' +
+              (showSobre ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+                '<div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200"><h4 class="text-[11px] font-bold uppercase text-[#004d61] mb-1">Sobre o produto</h4><p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">' + esc(p.about || p.name) + '</p></div>' +
+                '<div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200"><h4 class="text-[11px] font-bold uppercase text-[#004d61] mb-1">Descrição</h4><p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">' + esc((p.description && p.description !== p.about) ? p.description : ('Aplicação e especificações: ' + (p.spec || p.name) + (p.measures ? ' · Medidas: ' + p.measures : ''))) + '</p></div>' +
               '</div>' : '') +
-              (showFicha ? '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
-                '<div class="p-3.5 rounded-xl bg-white border border-slate-200"><span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Código (SKU)</span><p class="font-mono text-sm font-bold text-slate-900">' + esc(p.sku || 'N/I') + '</p></div>' +
-                '<div class="p-3.5 rounded-xl bg-white border border-slate-200"><span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Medidas</span><p class="text-sm font-medium text-slate-800">' + esc(p.measures || 'Padrão de fábrica') + '</p></div>' +
-                '<div class="p-3.5 rounded-xl bg-white border border-slate-200 sm:col-span-3"><span class="text-[11px] font-bold uppercase text-slate-400 block mb-1">Especificações</span><p class="text-sm text-slate-700 leading-relaxed">' + esc(p.spec || 'Uso profissional e residencial') + '</p></div>' +
+              (detailTab === 'ficha' ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+                '<div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200"><span class="text-[11px] font-bold uppercase text-[#004d61] block mb-1">Código (SKU)</span><p class="font-mono text-sm font-bold text-slate-900">' + esc(p.sku || 'Sob consulta') + '</p></div>' +
+                '<div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200"><span class="text-[11px] font-bold uppercase text-[#004d61] block mb-1">Medidas</span><p class="text-sm font-semibold text-slate-800">' + esc(p.measures || 'Padrão comercial') + '</p></div>' +
               '</div>' : '') +
+              (showFicha ? '<div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200"><span class="text-[11px] font-bold uppercase text-[#004d61] block mb-1">Especificações</span><p class="text-xs sm:text-[13px] text-slate-700 leading-relaxed">' + esc(p.spec || 'Uso profissional e residencial') + '</p></div>' : '') +
             '</div>' +
-            '<div class="sticky bottom-0 bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">' +
+            '<div class="shrink-0 bg-white border-t border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">' +
               '<div class="flex items-center gap-2">' +
                 '<button type="button" onclick="stepDetailQty(-1)" ' + (detailQty <= minQty ? 'disabled' : '') + ' class="w-10 h-10 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 disabled:opacity-40 cursor-pointer">-</button>' +
                 '<span class="w-12 text-center font-bold text-slate-900">' + detailQty + '</span>' +
                 '<button type="button" onclick="stepDetailQty(1)" class="w-10 h-10 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 cursor-pointer">+</button>' +
               '</div>' +
-              '<button type="button" onclick="addToQuote(' + p.id + ', ' + detailQty + ');closeProductDetail()" class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-[#004d61] hover:bg-[#003a49] text-white font-bold text-sm cursor-pointer">Adicionar à cotação</button>' +
+              '<button type="button" onclick="addToQuote(' + p.id + ', ' + detailQty + ');closeProductDetail()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-[#004d61] hover:bg-[#003a49] text-white font-bold text-sm cursor-pointer">Cotar item</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -894,12 +905,11 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         }
         if (!picked.length) return '';
         const cards = picked.map(p => {
-          const cat = SITE_DATA.categories.find(c => c.id === p.category);
           return '<article onclick="openProductDetail(' + p.id + ')" class="snap-start shrink-0 w-[74vw] max-w-[290px] sm:max-w-none sm:w-[calc((100%-1.25rem)/2)] md:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)] bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between cursor-pointer hover:border-[#004d61]/50 hover:shadow-md transition">' +
             '<div>' +
               '<div class="h-40 sm:h-44 bg-white border-b flex items-center justify-center p-3">' + (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'inline\\'" class="w-full h-full object-contain rounded-lg" /><span style="display:none" class="text-xs font-bold text-[#004d61]/50">FABERMINAS</span>' : '<span class="text-xs font-bold text-[#004d61]/50">FABERMINAS</span>') + '</div>' +
               '<div class="p-4 space-y-1.5">' +
-                '<div class="text-[11px] text-slate-500 truncate">' + (p.sku ? '<span class="font-mono text-slate-400">' + esc(p.sku) + '</span>' : '') + (p.sku && cat ? ' · ' : '') + (cat ? '<span class="font-medium text-[#004d61]">' + esc(cat.label) + '</span>' : '') + '</div>' +
+                (p.sku ? '<span class="block font-mono text-[11px] tabular-nums text-slate-400 truncate">' + esc(p.sku) + '</span>' : '') +
                 '<h3 class="font-bold text-slate-900 text-sm line-clamp-2 min-h-[2.6em]">' + esc(p.name) + '</h3>' +
                 '<p class="text-xs text-slate-600 line-clamp-2 min-h-[2.5em]">' + esc((p.measures && p.measures !== 'Padrão comercial' ? p.measures + ' · ' : '') + (p.spec || '')) + '</p>' +
               '</div>' +
@@ -907,10 +917,11 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
             '<div class="px-4 pb-4 pt-1"><button type="button" onclick="event.stopPropagation();addToQuote(' + p.id + ')" class="w-full min-h-[44px] py-2.5 rounded-xl bg-[#004d61] hover:bg-[#003a49] text-white font-bold text-xs cursor-pointer">' + esc(T_CAT.cardCtaLabel || 'Cotar item') + '</button></div>' +
           '</article>';
         }).join('');
-        return '<section id="populares" class="bg-[#F8FAFC] py-14 sm:py-20 border-b border-slate-200">' +
-          '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">' +
+        return '<section id="populares" class="relative overflow-hidden bg-surface-depth py-14 sm:py-20 border-b border-slate-200">' +
+          '<div class="hairline-cyan-soft absolute inset-x-0 top-0 h-px pointer-events-none"></div>' +
+          '<div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">' +
             '<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">' +
-              '<div><div class="w-12 h-1 rounded-full bg-[#004d61] mb-4"></div><h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">' + esc(T_HOME.popularTitle || 'Produtos mais populares') + '</h2><p class="text-sm text-slate-600 mt-2">' + esc(T_HOME.popularSubtitle || 'Os itens hospitalares mais procurados por clínicas, consultórios e cuidados domiciliares.') + '</p></div>' +
+              '<div><h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">' + esc(T_HOME.popularTitle || 'Produtos mais populares') + '</h2><p class="text-sm text-slate-600 mt-2">' + esc(T_HOME.popularSubtitle || 'Os itens hospitalares mais procurados por clínicas, consultórios e cuidados domiciliares.') + '</p></div>' +
               '<div class="flex items-center gap-3">' +
                 '<button type="button" onclick="goCatalog(\\'todos\\',\\'todos\\',\\'todos\\')" class="text-sm font-semibold text-[#004d61] hover:underline cursor-pointer whitespace-nowrap">' + esc(T_HOME.popularViewAllLabel || 'Ver catálogo completo') + ' &rarr;</button>' +
                 '<button type="button" onclick="window.__scrollPopular(-1)" aria-label="Produtos anteriores" class="w-10 h-10 rounded-full border border-slate-300 bg-white text-[#004d61] font-bold cursor-pointer">&lsaquo;</button>' +
@@ -929,9 +940,8 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
         ).filter(b => b && b.enabled && b.image);
 
         const aboutSectionHtml =
-          '<section id="sobre" class="bg-arch-grid-dark py-14 sm:py-20 text-white border-b border-white/10"><div class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">' +
+          '<section id="sobre" class="relative overflow-hidden bg-brand-depth py-14 sm:py-20 text-white border-b border-white/10"><div class="hairline-cyan-top absolute inset-x-0 top-0 h-px pointer-events-none"></div><div class="relative max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">' +
             '<div class="lg:col-span-7 space-y-4">' +
-              '<div class="w-12 h-1 rounded-full bg-white"></div>' +
               '<h2 class="text-3xl sm:text-4xl font-extrabold">' + esc(SITE_DATA.aboutUsTitle || 'Sobre a Faberminas') + '</h2>' +
               '<p class="text-sm sm:text-base lg:text-lg text-white/90 leading-relaxed whitespace-pre-line">' + esc(SITE_DATA.aboutUsText || '') + '</p>' +
             '</div>' +
@@ -943,8 +953,8 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
           '</div></section>';
 
         const faqSectionHtml = T_FAQS.length
-          ? '<section id="duvidas" class="bg-white py-14 sm:py-20 border-b border-slate-200"><div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">' +
-              '<div class="text-center max-w-2xl mx-auto mb-8"><div class="w-12 h-1 rounded-full bg-[#004d61] mx-auto mb-4"></div><h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">' + esc(T_HOME.faqTitle || 'Dúvidas Rápidas') + '</h2>' + (T_HOME.faqSubtitle ? '<p class="text-sm sm:text-base text-slate-600 mt-2">' + esc(T_HOME.faqSubtitle) + '</p>' : '') + '</div>' +
+          ? '<section id="duvidas" class="relative overflow-hidden bg-white py-14 sm:py-20 border-b border-slate-200"><div class="hairline-cyan-soft absolute inset-x-0 top-0 h-px pointer-events-none"></div><div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">' +
+              '<div class="text-center max-w-2xl mx-auto mb-8"><h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">' + esc(T_HOME.faqTitle || 'Dúvidas Rápidas') + '</h2>' + (T_HOME.faqSubtitle ? '<p class="text-sm sm:text-base text-slate-600 mt-2">' + esc(T_HOME.faqSubtitle) + '</p>' : '') + '</div>' +
               '<div class="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden bg-[#f8fafc]">' +
                 T_FAQS.map((f, idx) => {
                   const isOpen = window.__openFaqIdx === idx;
@@ -970,7 +980,7 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
           renderPopularCarousel() +
           aboutSectionHtml +
           '<section id="localizacao" class="bg-[#F8FAFC] py-16"><div class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center"><div><h2 class="text-3xl font-bold text-slate-900 mb-3">' + esc(T_HOME.locationTitle || 'Localização') + '</h2><p class="text-slate-700 whitespace-pre-line mb-3">' + esc(SITE_DATA.address) + '</p><p class="text-sm text-slate-600">' + esc(SITE_DATA.hours) + '</p></div><div class="h-80 rounded-2xl overflow-hidden border border-slate-200"><iframe title="Mapa Faberminas" src="' + esc(SITE_DATA.mapsEmbed) + '" class="w-full h-full border-0" loading="lazy"></iframe></div></div></section>' +
-          '<section id="contato" class="bg-arch-grid-dark text-white py-16"><div class="max-w-4xl mx-auto px-4 text-center space-y-4"><h2 class="text-3xl font-bold">' + esc(T_HOME.contactTitle || 'Entre em contato conosco') + '</h2><p class="text-white/85">WhatsApp: ' + esc(SITE_DATA.whatsapp) + ' · Telefone: ' + esc(SITE_DATA.phone) + ' · E-mail: ' + esc(SITE_DATA.email) + '</p><a href="https://wa.me/' + digits(SITE_DATA.whatsapp) + '?text=' + encodeURIComponent(T_WA.floatingContact || 'Olá! Vim pelo site da FaberMinas.') + '" target="_blank" rel="noopener noreferrer" class="inline-block px-7 py-3.5 rounded-xl bg-white text-[#004d61] font-bold">Falar no WhatsApp</a></div></section>' +
+          '<section id="contato" class="relative overflow-hidden bg-brand-depth text-white py-16"><div class="hairline-cyan-top absolute inset-x-0 top-0 h-px pointer-events-none"></div><div class="relative max-w-4xl mx-auto px-4 text-center space-y-4"><h2 class="text-3xl font-bold">' + esc(T_HOME.contactTitle || 'Entre em contato conosco') + '</h2><p class="text-white/85">WhatsApp: ' + esc(SITE_DATA.whatsapp) + ' · Telefone: ' + esc(SITE_DATA.phone) + ' · E-mail: ' + esc(SITE_DATA.email) + '</p><a href="https://wa.me/' + digits(SITE_DATA.whatsapp) + '?text=' + encodeURIComponent(T_WA.floatingContact || 'Olá! Vim pelo site da FaberMinas.') + '" target="_blank" rel="noopener noreferrer" class="inline-block px-7 py-3.5 rounded-xl bg-white text-[#004d61] font-bold">Falar no WhatsApp</a></div></section>' +
           faqSectionHtml;
       }
 

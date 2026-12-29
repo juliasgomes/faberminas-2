@@ -30,6 +30,7 @@ import {
   mergeSiteDataWithDefaults,
   resolveSiteTexts
 } from './data/defaultSiteData';
+import { PRODUCT_SUBTYPE_FILTERS } from './data/realCatalog';
 import {
   FALLBACK_LOGO_PATH,
   findProductByRouteParam,
@@ -119,6 +120,7 @@ function parseCatalogFiltersFromHash(hash: string): {
   cat: string;
   room: string;
   seg: string;
+  sub: string;
   q: string;
 } {
   const qs = hash.split('?')[1] || '';
@@ -127,6 +129,7 @@ function parseCatalogFiltersFromHash(hash: string): {
     cat: params.get('cat') || 'todos',
     room: params.get('room') || 'todos',
     seg: params.get('seg') || 'todos',
+    sub: params.get('sub') || 'todos',
     q: params.get('q') || ''
   };
 }
@@ -158,6 +161,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<string>(initialFilters.cat);
   const [activeRoom, setActiveRoom] = useState<string>(initialFilters.room);
   const [activeSegment, setActiveSegment] = useState<string>(initialFilters.seg);
+  const [activeSubType, setActiveSubType] = useState<string>(initialFilters.sub);
   const [searchQuery, setSearchQuery] = useState<string>(initialFilters.q);
   const [headerAutocompleteOpen, setHeaderAutocompleteOpen] = useState(false);
   const [brokenSearchThumbs, setBrokenSearchThumbs] = useState<Record<number, boolean>>({});
@@ -324,10 +328,11 @@ export default function App() {
       }
 
       if (hash.startsWith('#/produtos')) {
-        const { cat, room, seg, q } = parseCatalogFiltersFromHash(hash);
+        const { cat, room, seg, sub, q } = parseCatalogFiltersFromHash(hash);
         setActiveCategory(cat);
         setActiveRoom(room);
         setActiveSegment(seg);
+        setActiveSubType(sub);
         if (q) setSearchQuery(q);
       }
     };
@@ -387,6 +392,11 @@ export default function App() {
       })
       .slice(0, 7);
   }, [searchQuery, siteData.products, siteData.categories, siteData.rooms]);
+
+  const availableDropdownSubTypes = useMemo(
+    () => PRODUCT_SUBTYPE_FILTERS.filter((st) => siteData.products.some((p) => st.match(p))),
+    [siteData.products]
+  );
 
   const formatCloudErrorMessage = (err: unknown): string => {
     const raw = err instanceof Error ? err.message : String(err || 'Falha ao salvar na nuvem.');
@@ -478,11 +488,13 @@ export default function App() {
     catId = 'todos',
     roomId = 'todos',
     segId = 'todos',
-    queryOverride?: string
+    queryOverride?: string,
+    subTypeId = 'todos'
   ) => {
     setActiveCategory(catId);
     setActiveRoom(roomId);
     setActiveSegment(segId);
+    setActiveSubType(subTypeId);
     if (queryOverride !== undefined) setSearchQuery(queryOverride);
     setHeaderAutocompleteOpen(false);
     setProductsMenuOpen(false);
@@ -495,6 +507,7 @@ export default function App() {
     if (catId && catId !== 'todos') params.set('cat', catId);
     if (roomId && roomId !== 'todos') params.set('room', roomId);
     if (segId && segId !== 'todos') params.set('seg', segId);
+    if (subTypeId && subTypeId !== 'todos') params.set('sub', subTypeId);
     const qVal = queryOverride !== undefined ? queryOverride : searchQuery;
     if (qVal.trim()) params.set('q', qVal.trim());
 
@@ -984,28 +997,51 @@ export default function App() {
                   <ChevronDown className="nav-chevron w-4 h-4 transition-transform duration-200" />
                 </button>
 
-                <div className="nav-dropdown-panel absolute left-0 top-full pt-1.5 w-64 z-50">
-                  <div className="bg-white rounded-xl shadow-2xl border border-slate-200/90 overflow-hidden py-1.5">
+                <div className="nav-dropdown-panel absolute left-0 top-full pt-1.5 w-[27rem] max-w-[90vw] z-50">
+                  <div className="bg-white rounded-xl shadow-2xl border border-slate-200/90 overflow-hidden">
                     <button
                       type="button"
                       onClick={() => navigateToCatalog('todos', 'todos', 'todos')}
-                      className="w-full px-4 py-2.5 text-left text-sm font-bold text-[#004d61] hover:bg-[#eef5f7] border-b border-slate-100 transition cursor-pointer"
+                      className="w-full px-4 py-2.5 text-left text-sm font-bold text-[#004d61] hover:bg-[#eef5f7] border-b border-slate-100 transition cursor-pointer flex items-center justify-between gap-2"
                     >
-                      {siteTexts.header.allProductsLabel}
+                      <span>{siteTexts.header.allProductsLabel}</span>
+                      <ChevronRight className="w-3.5 h-3.5 text-[#004d61]/70 shrink-0" />
                     </button>
 
-                    <div className="py-1 max-h-[65vh] overflow-y-auto sidebar-scroll">
-                      {siteData.categories.map((cat) => (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => navigateToCatalog(cat.id, 'todos', 'todos')}
-                          className="w-full px-4 py-2 text-left text-sm font-medium text-slate-700 hover:bg-[#eef5f7] hover:text-[#004d61] transition cursor-pointer flex items-center justify-between gap-2"
-                        >
-                          <span className="truncate">{cat.label}</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        </button>
-                      ))}
+                    <div className="grid grid-cols-2 divide-x divide-slate-100 max-h-[65vh] overflow-y-auto sidebar-scroll">
+                      <div className="py-1.5">
+                        {siteData.categories.map((cat) => (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => navigateToCatalog(cat.id, 'todos', 'todos')}
+                            className="w-full px-4 py-2 text-left text-sm font-medium text-slate-700 hover:bg-[#eef5f7] hover:text-[#004d61] transition cursor-pointer flex items-center justify-between gap-2"
+                          >
+                            <span className="truncate">{cat.label}</span>
+                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+
+                      {availableDropdownSubTypes.length > 0 && (
+                        <div className="py-1.5 bg-[#F8FAFC]/75">
+                          <span className="block px-4 pt-1 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            Filtrar por tipo
+                          </span>
+                          {availableDropdownSubTypes.map((sub) => (
+                            <button
+                              key={sub.id}
+                              type="button"
+                              onClick={() =>
+                                navigateToCatalog('todos', 'todos', 'todos', '', sub.id)
+                              }
+                              className="w-full px-4 py-1.5 text-left text-xs font-medium text-slate-600 hover:bg-[#eef5f7] hover:text-[#004d61] transition cursor-pointer truncate"
+                            >
+                              {sub.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1202,18 +1238,20 @@ export default function App() {
             activeCategory={activeCategory}
             activeRoom={activeRoom}
             activeSegment={activeSegment}
+            activeSubType={activeSubType}
             searchQuery={searchQuery}
             onChangeCategory={(catId) =>
-              navigateToCatalog(catId, activeRoom, activeSegment)
+              navigateToCatalog(catId, activeRoom, activeSegment, undefined, 'todos')
             }
             onChangeRoom={(roomId) =>
-              navigateToCatalog(activeCategory, roomId, activeSegment)
+              navigateToCatalog(activeCategory, roomId, activeSegment, undefined, 'todos')
             }
             onChangeSegment={(segId) =>
-              navigateToCatalog(activeCategory, activeRoom, segId)
+              navigateToCatalog(activeCategory, activeRoom, segId, undefined, 'todos')
             }
+            onChangeSubType={(subId) => setActiveSubType(subId)}
             onChangeSearch={(val) => setSearchQuery(val)}
-            onResetAllFilters={() => navigateToCatalog('todos', 'todos', 'todos', '')}
+            onResetAllFilters={() => navigateToCatalog('todos', 'todos', 'todos', '', 'todos')}
             onBackHome={() => navigateToHomeSection()}
             onAddToQuote={addToQuoteCart}
             onBulkAddRoomToQuote={(items) => {
@@ -1390,16 +1428,40 @@ export default function App() {
               onViewAllProducts={() => navigateToCatalog('todos', 'todos', 'todos')}
             />
 
-            {/* 6. SEÇÃO SOBRE NÓS (#004d61 azul com espaço dedicado para foto institucional) */}
+            {/* 6. SEÇÃO SOBRE NÓS (#004d61 com profundidade arquitetônica limpa) */}
             <section
               id="sobre"
               aria-label="Sobre a Faberminas"
-              className="relative overflow-hidden bg-arch-grid-dark py-14 sm:py-20 border-b border-white/10 text-white"
+              className="relative overflow-hidden bg-brand-depth py-14 sm:py-20 border-b border-white/10 text-white"
             >
+              <div className="hairline-cyan-top absolute inset-x-0 top-0 h-px pointer-events-none" />
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 420 260"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute -top-1 -left-1 w-[38%] max-w-[420px] h-[72%] opacity-25"
+              >
+                <path d="M0,0 L310,0 C225,65 135,130 0,210 Z" fill="url(#fm-sobre-corner)" />
+                <path d="M0,0 L215,0 C150,50 85,98 0,152" fill="none" stroke="#00d2ff" strokeOpacity="0.4" strokeWidth="1.2" />
+                <defs>
+                  <linearGradient id="fm-sobre-corner" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#00d2ff" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#004d61" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 360 220"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute -bottom-1 -right-1 w-[32%] max-w-[360px] h-[65%] opacity-30"
+              >
+                <path d="M360,220 L360,30 L120,220 Z" fill="#002b36" fillOpacity="0.5" />
+                <line x1="360" y1="78" x2="175" y2="220" stroke="#00d2ff" strokeOpacity="0.32" strokeWidth="1" />
+              </svg>
               <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                   <div className="lg:col-span-7 space-y-4">
-                    <div className="w-12 h-1 rounded-full bg-white" />
                     <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
                       {siteData.aboutUsTitle || 'Sobre a Faberminas'}
                     </h2>
@@ -1455,13 +1517,13 @@ export default function App() {
             {/* 7. SEÇÃO LOCALIZAÇÃO (em sincronia 1:1 com a barra superior, antes de Contato) */}
             <section
               id="localizacao"
-              className="relative bg-gradient-to-b from-[#eef5f7] via-white to-[#F8FAFC] py-16 sm:py-24 border-t border-[#004d61]/15"
+              className="relative overflow-hidden bg-gradient-to-b from-[#eef5f7] via-white to-[#F8FAFC] py-16 sm:py-24 border-t border-[#004d61]/15"
             >
+              <div className="hairline-cyan-soft absolute inset-x-0 top-0 h-px pointer-events-none" />
               <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                   <div className="lg:col-span-5 space-y-6">
                     <div>
-                      <div className="w-10 h-1 rounded-full bg-[#004d61] mb-4" />
                       <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
                         {siteTexts.home.locationTitle}
                       </h2>
@@ -1529,14 +1591,38 @@ export default function App() {
               </div>
             </section>
 
-            {/* 8. SEÇÃO CONTATO (#004d61 sólido + malha arquitetônica + cards brancos) */}
+            {/* 8. SEÇÃO CONTATO (#004d61 com profundidade arquitetônica limpa + cards brancos) */}
             <section
               id="contato"
-              className="relative overflow-hidden bg-arch-grid-dark py-16 sm:py-24 border-t border-white/10"
+              className="relative overflow-hidden bg-brand-depth py-16 sm:py-24 border-t border-white/10"
             >
+              <div className="hairline-cyan-top absolute inset-x-0 top-0 h-px pointer-events-none" />
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 440 260"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute -top-1 -right-1 w-[36%] max-w-[440px] h-[68%] opacity-25"
+              >
+                <path d="M440,0 L440,220 C330,175 240,105 145,0 Z" fill="url(#fm-contato-corner)" />
+                <path d="M440,0 L440,145 C365,112 300,62 238,0" fill="none" stroke="#00d2ff" strokeOpacity="0.4" strokeWidth="1.2" />
+                <defs>
+                  <linearGradient id="fm-contato-corner" x1="1" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#00d2ff" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#004d61" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 360 220"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute -bottom-1 -left-1 w-[30%] max-w-[340px] h-[58%] opacity-30"
+              >
+                <path d="M0,220 L0,40 L235,220 Z" fill="#002b36" fillOpacity="0.52" />
+                <line x1="0" y1="88" x2="180" y2="220" stroke="#00d2ff" strokeOpacity="0.3" strokeWidth="1" />
+              </svg>
               <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-2xl mx-auto mb-12">
-                  <div className="w-12 h-1 rounded-full bg-white mx-auto mb-4" />
                   <h2 className="text-3xl sm:text-4xl font-bold text-white mb-3">
                     {siteTexts.home.contactTitle}
                   </h2>

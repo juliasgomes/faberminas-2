@@ -173,13 +173,22 @@ export const PopularProductsCarousel: React.FC<PopularProductsCarouselProps> = (
     <section
       id="populares"
       aria-label="Produtos mais populares"
-      className="relative bg-[#F8FAFC] py-14 sm:py-20 border-b border-slate-200/80"
+      className="relative overflow-hidden bg-surface-depth py-14 sm:py-20 border-b border-slate-200/80"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="hairline-cyan-soft absolute inset-x-0 top-0 h-px pointer-events-none" />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 360 220"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute top-0 right-0 w-72 h-44 opacity-60"
+      >
+        <path d="M360,0 L360,180 C285,150 225,95 160,0 Z" fill="#004d61" fillOpacity="0.035" />
+        <path d="M360,0 L360,125 C305,102 260,60 218,0 Z" fill="none" stroke="#00d2ff" strokeOpacity="0.28" strokeWidth="1" />
+      </svg>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Cabeçalho da seção com controles de navegação do carrossel */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8 sm:mb-10">
           <div className="max-w-2xl">
-            <div className="w-12 h-1 rounded-full bg-[#004d61] mb-4" />
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight text-balance">
               {homeTexts.popularTitle}
             </h2>
@@ -261,23 +270,11 @@ export const PopularProductsCarousel: React.FC<PopularProductsCarouselProps> = (
                   </div>
 
                   <div className="p-4 space-y-1.5">
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 min-w-0">
-                      {product.sku && (
-                        <span className="font-mono tabular-nums text-slate-400 shrink-0">
-                          {product.sku}
-                        </span>
-                      )}
-                      {product.sku && cat && (
-                        <span aria-hidden="true" className="text-slate-300 shrink-0">
-                          ·
-                        </span>
-                      )}
-                      {cat && (
-                        <span className="truncate font-medium text-[#004d61]">
-                          {cat.label}
-                        </span>
-                      )}
-                    </div>
+                    {product.sku && (
+                      <span className="block font-mono text-[11px] tabular-nums text-slate-400 truncate">
+                        {product.sku}
+                      </span>
+                    )}
 
                     <h3 className="font-bold text-slate-900 text-sm sm:text-[15px] leading-snug group-hover:text-[#004d61] transition-colors line-clamp-2 min-h-[2.6em]">
                       {product.name}

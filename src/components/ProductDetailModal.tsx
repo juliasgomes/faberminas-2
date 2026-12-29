@@ -88,7 +88,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const descriptionText =
     rawDesc && rawDesc.toLowerCase() !== aboutText.toLowerCase()
       ? rawDesc
-      : `Aplicação e características técnicas: ${specText}. Dimensões/Capacidade: ${measuresText}. Disponível para cotação rápida com entrega própria em Belo Horizonte e Região Metropolitana.`;
+      : `Aplicação e características técnicas: ${specText}. Dimensões/Capacidade: ${measuresText}.`;
 
   const modalNode = (
     <div
@@ -113,7 +113,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col"
       >
         {/* Cabeçalho Fixo do Modal */}
-        <div className="px-5 sm:px-6 py-4 bg-[#004d61] text-white flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-[#004d61] text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-xs font-bold uppercase tracking-wider text-white/90 truncate">
               {categoryObj?.label || product.category}
@@ -127,23 +127,23 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg hover:bg-white/15 text-white cursor-pointer shrink-0"
+            className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg hover:bg-white/15 text-white cursor-pointer shrink-0"
             aria-label="Fechar detalhes do produto"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Corpo Rolável dentro dos 90vh */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        {/* Corpo contido dentro dos 90vh */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3.5">
           {/* Topo: Foto + Título + Pedido Mínimo */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
             {product.image && !brokenImage ? (
               <button
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label={`Ampliar foto de ${product.name}`}
-                className="group relative sm:col-span-4 aspect-square max-h-52 mx-auto w-full rounded-2xl bg-white border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center overflow-hidden p-2 cursor-zoom-in transition"
+                className="group relative sm:col-span-4 aspect-[4/3] sm:aspect-square max-h-40 mx-auto w-full rounded-xl bg-white border border-slate-200 hover:border-[#004d61]/50 flex items-center justify-center overflow-hidden p-2 cursor-zoom-in transition"
               >
                 <img
                   src={product.image}
@@ -154,49 +154,40 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[#004d61]/90 group-hover:bg-[#003a49] text-white shadow flex items-center justify-center transition"
+                  className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-[#004d61]/90 group-hover:bg-[#003a49] text-white shadow flex items-center justify-center transition"
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
                 </span>
               </button>
             ) : (
-              <div className="sm:col-span-4 aspect-square max-h-52 mx-auto w-full rounded-2xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center overflow-hidden">
-                <div className="w-20 h-20 rounded-2xl bg-[#eef5f7] text-[#004d61] flex items-center justify-center">
-                  {renderLucideIcon(categoryObj?.icon || 'package', 'w-10 h-10')}
+              <div className="sm:col-span-4 aspect-[4/3] sm:aspect-square max-h-40 mx-auto w-full rounded-xl bg-[#F8FAFC] border border-slate-200 flex items-center justify-center overflow-hidden">
+                <div className="w-16 h-16 rounded-2xl bg-[#eef5f7] text-[#004d61] flex items-center justify-center">
+                  {renderLucideIcon(categoryObj?.icon || 'package', 'w-8 h-8')}
                 </div>
               </div>
             )}
 
-            <div className="sm:col-span-8 space-y-3">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
+            <div className="sm:col-span-8 space-y-2.5">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
                 {product.name}
               </h2>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Código (SKU)
-                  </span>
-                  <span className="font-mono text-sm font-bold text-[#004d61] break-all">
-                    {skuText}
-                  </span>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <div className="px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-slate-200">
+                  <span className="font-semibold text-slate-500 mr-1.5">SKU:</span>
+                  <span className="font-mono font-bold text-[#004d61]">{skuText}</span>
                 </div>
-
-                <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Medidas
-                  </span>
-                  <span className="text-sm font-semibold text-slate-800 block truncate" title={measuresText}>
-                    {measuresText}
-                  </span>
+                <div className="px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-slate-200 max-w-full">
+                  <span className="font-semibold text-slate-500 mr-1.5">Medidas:</span>
+                  <span className="font-semibold text-slate-800">{measuresText}</span>
                 </div>
               </div>
 
               {/* Aviso de Quantidade Mínima */}
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#eef5f7] border border-[#004d61]/20 text-xs font-semibold text-[#004d61]">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#eef5f7] border border-[#004d61]/20 text-xs font-semibold text-[#004d61]">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  Quantidade mínima para cotação:{' '}
+                  Quantidade mínima:{' '}
                   <strong className="tabular-nums">
                     {minQty} {minQty === 1 ? 'unidade' : 'unidades'}
                   </strong>
@@ -210,7 +201,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('todos')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                 activeTab === 'todos'
                   ? 'bg-[#004d61] text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -221,7 +212,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('sobre')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                 activeTab === 'sobre'
                   ? 'bg-[#004d61] text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -232,7 +223,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('ficha')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                 activeTab === 'ficha'
                   ? 'bg-[#004d61] text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -243,95 +234,95 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           </div>
 
           {/* Seções Estruturadas */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {(activeTab === 'todos' || activeTab === 'sobre') && (
-              <>
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#004d61]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#004d61]">
                     <Info className="w-3.5 h-3.5 shrink-0" />
                     <span>Sobre o produto</span>
                   </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">{aboutText}</p>
+                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">{aboutText}</p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#004d61]">
+                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#004d61]">
                     <FileText className="w-3.5 h-3.5 shrink-0" />
                     <span>Descrição</span>
                   </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">{descriptionText}</p>
+                  <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">{descriptionText}</p>
                 </div>
-              </>
+              </div>
             )}
 
-            {(activeTab === 'todos' || activeTab === 'ficha') && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#004d61]">
+            {activeTab === 'ficha' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#004d61]">
                     <Barcode className="w-3.5 h-3.5 shrink-0" />
                     <span>Código (SKU)</span>
                   </div>
                   <p className="font-mono text-sm font-bold text-slate-900">{skuText}</p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#004d61]">
+                <div className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#004d61]">
                     <Ruler className="w-3.5 h-3.5 shrink-0" />
                     <span>Medidas</span>
                   </div>
                   <p className="text-sm font-semibold text-slate-800">{measuresText}</p>
                 </div>
+              </div>
+            )}
 
-                <div className="sm:col-span-2 p-4 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#004d61]">
-                    <Sliders className="w-3.5 h-3.5 shrink-0" />
-                    <span>Especificações</span>
-                  </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">{specText}</p>
+            {(activeTab === 'todos' || activeTab === 'ficha') && (
+              <div className="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200/90 space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#004d61]">
+                  <Sliders className="w-3.5 h-3.5 shrink-0" />
+                  <span>Especificações</span>
                 </div>
+                <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">{specText}</p>
               </div>
             )}
 
             {product.rooms && product.rooms.length > 0 && (
-              <div className="pt-1">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Indicado para os ambientes
+              <div className="pt-0.5 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
+                  Ambientes:
                 </span>
-                <div className="flex flex-wrap gap-2">
-                  {product.rooms.map((rId) => {
-                    const r = rooms.find((item) => item.id === rId);
-                    if (!r) return null;
-                    return (
-                      <button
-                        key={rId}
-                        type="button"
-                        onClick={() => {
-                          if (onSelectRoom) {
-                            onSelectRoom(rId);
-                          }
-                          onClose();
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef5f7] hover:bg-[#004d61] text-[#004d61] hover:text-white text-xs font-semibold transition cursor-pointer"
-                      >
-                        {renderLucideIcon(r.icon, 'w-3.5 h-3.5')}
-                        <span>{r.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                {product.rooms.map((rId) => {
+                  const r = rooms.find((item) => item.id === rId);
+                  if (!r) return null;
+                  return (
+                    <button
+                      key={rId}
+                      type="button"
+                      onClick={() => {
+                        if (onSelectRoom) {
+                          onSelectRoom(rId);
+                        }
+                        onClose();
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#eef5f7] hover:bg-[#004d61] text-[#004d61] hover:text-white text-xs font-semibold transition cursor-pointer"
+                    >
+                      {renderLucideIcon(r.icon, 'w-3 h-3')}
+                      <span>{r.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
         </div>
 
         {/* Rodapé Fixo com Controles de Quantidade Mínima + CTA */}
-        <div className="px-5 sm:px-6 py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
           <div className="flex items-center justify-between sm:justify-start border border-slate-300 rounded-xl bg-white px-2">
             <button
               type="button"
               disabled={qty <= minQty}
               onClick={() => setQty((q) => Math.max(minQty, q - 1))}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#004d61] hover:bg-slate-100 rounded-lg cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+              className="min-w-[42px] min-h-[42px] flex items-center justify-center text-[#004d61] hover:bg-slate-100 rounded-lg cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
               aria-label="Diminuir quantidade"
             >
               <Minus className="w-4 h-4" />
@@ -340,7 +331,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <button
               type="button"
               onClick={() => setQty((q) => q + 1)}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#004d61] hover:bg-slate-100 rounded-lg cursor-pointer"
+              className="min-w-[42px] min-h-[42px] flex items-center justify-center text-[#004d61] hover:bg-slate-100 rounded-lg cursor-pointer"
               aria-label="Aumentar quantidade"
             >
               <Plus className="w-4 h-4" />
@@ -353,10 +344,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               onAddToQuote(product, Math.max(minQty, qty));
               onClose();
             }}
-            className="btn-anim flex-1 min-h-[46px] px-6 py-3 rounded-xl bg-[#004d61] hover:bg-[#003a49] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            className="btn-anim flex-1 min-h-[44px] px-6 py-2.5 rounded-xl bg-[#004d61] hover:bg-[#003a49] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
           >
             <ClipboardList className="w-4 h-4 icon-pop" />
-            <span>Adicionar à cotação</span>
+            <span>Cotar item</span>
           </button>
         </div>
       </div>
