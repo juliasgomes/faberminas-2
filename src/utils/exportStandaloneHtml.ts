@@ -164,7 +164,9 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
   </script>
   <style>
     :root { color-scheme: light only; }
-    html, body { color-scheme: light only; forced-color-adjust: none; font-family: 'Inter', system-ui, sans-serif; background: #fff; color: #1e293b; overflow-x: clip; }
+    html, body { color-scheme: light only; forced-color-adjust: none; font-family: 'Inter', system-ui, sans-serif; background: #fff; color: #1e293b; overflow-x: clip; scroll-padding-top: 84px; }
+    section[id] { scroll-margin-top: 84px; }
+    @media (min-width: 768px) { html, body { scroll-padding-top: 128px; } section[id] { scroll-margin-top: 128px; } }
     .bg-brand-depth {
       background-color: #004d61;
       background-image: radial-gradient(ellipse 68% 62% at 100% 0%, rgba(0,210,255,0.14) 0%, rgba(0,77,97,0) 62%), radial-gradient(ellipse 58% 54% at 0% 100%, rgba(0,43,54,0.72) 0%, rgba(0,77,97,0) 68%), linear-gradient(140deg, #003a49 0%, #004d61 52%, #003644 100%);
@@ -368,13 +370,25 @@ export async function downloadUpdatedSiteHtml(siteData: SiteData): Promise<void>
       window.goHomeSection = function (secId) {
         window.location.hash = '#/inicio';
         setTimeout(function () {
-          if (secId) {
-            var el = document.getElementById(secId);
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          } else {
+          requestAnimationFrame(function () {
+            if (secId) {
+              var el = document.getElementById(secId);
+              if (el) {
+                var headerEl = document.querySelector('header');
+                var headerHeight = headerEl ? Math.ceil(headerEl.getBoundingClientRect().height) : 0;
+                var docTop = 0;
+                var node = el;
+                while (node) {
+                  docTop += node.offsetTop || 0;
+                  node = node.offsetParent;
+                }
+                window.scrollTo({ top: Math.max(0, docTop - headerHeight), behavior: 'smooth' });
+                return;
+              }
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        }, 60);
+          });
+        }, 90);
       };
 
       window.handleTargetLink = function (url) {

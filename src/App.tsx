@@ -552,18 +552,36 @@ export default function App() {
       setCurrentRoute('#/inicio');
     }
 
+    const scrollToTarget = () => {
+      if (!sectionId) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const el = document.getElementById(sectionId);
+      if (!el) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const headerEl = document.querySelector('header');
+      const headerHeight = headerEl ? Math.ceil(headerEl.getBoundingClientRect().height) : 0;
+
+      // Calcula a posição real no layout (imune a transforms temporários de animação)
+      let docTop = 0;
+      let node: HTMLElement | null = el;
+      while (node) {
+        docTop += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+
+      const targetTop = Math.max(0, docTop - headerHeight);
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    };
+
     setTimeout(
       () => {
-        if (sectionId) {
-          const el = document.getElementById(sectionId);
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
-            return;
-          }
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        requestAnimationFrame(scrollToTarget);
       },
-      isCurrentlyHome ? 10 : 80
+      isCurrentlyHome ? 30 : 120
     );
   };
 
